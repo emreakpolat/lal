@@ -359,7 +359,309 @@ function buildWolfSprites() {
 }
 
 /**
- * Meadow wildlife canvas layer:
+ * Pearlescent winged flying unicorn sprites (pre-baked 2x offscreen once)
+ * with pastel-rainbow mane/tail, feathered Pegasus wings, golden spiral horn, and stardust motes.
+ */
+function buildUnicornSprites() {
+  const S = 2;
+
+  // 1. Feathered Pegasus wings (near & slightly tinted far wing), pivot near shoulder bottom-left (22, 54)
+  function makeWing(isFar) {
+    const c = document.createElement("canvas");
+    c.width = 96 * S;
+    c.height = 76 * S;
+    const g = c.getContext("2d");
+    g.scale(S, S);
+    g.translate(22, 54);
+
+    const wGrad = g.createLinearGradient(0, 0, -28, -50);
+    wGrad.addColorStop(0, isFar ? "#DDD5F3" : "#FFFFFF");
+    wGrad.addColorStop(0.65, isFar ? "#CEC3EC" : "#F8F3FF");
+    wGrad.addColorStop(1, isFar ? "#B9ABE2" : "#E8DDFB");
+    g.fillStyle = wGrad;
+
+    // Graceful sweeping primary wing silhouette + scalloped trailing feathers
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.bezierCurveTo(-18, -14, -30, -34, -22, -50);
+    g.bezierCurveTo(-12, -45, 2, -36, 12, -26);
+    g.bezierCurveTo(22, -20, 32, -16, 40, -10);
+    // Feathered trailing edge scallops
+    g.quadraticCurveTo(30, -3, 20, -4);
+    g.quadraticCurveTo(18, 4, 8, 2);
+    g.quadraticCurveTo(6, 8, 0, 0);
+    g.closePath();
+    g.fill();
+
+    // Inner feather line accents
+    g.strokeStyle = isFar ? "rgba(170, 152, 220, 0.45)" : "rgba(196, 176, 238, 0.55)";
+    g.lineWidth = 1.05;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(-4, -10);
+    g.quadraticCurveTo(-14, -25, -16, -40);
+    g.moveTo(2, -8);
+    g.quadraticCurveTo(4, -22, 12, -22);
+    g.moveTo(7, -3);
+    g.quadraticCurveTo(18, -12, 31, -10);
+    g.stroke();
+
+    return c;
+  }
+
+  // 2. Flowing pastel-rainbow tail (pivot at dock (56, 22), trailing left/down)
+  const tail = document.createElement("canvas");
+  tail.width = 74 * S;
+  tail.height = 52 * S;
+  const tl = tail.getContext("2d");
+  tl.scale(S, S);
+  tl.translate(58, 18);
+  const ribbons = [
+    ["#F9A8D4", -4, -3, -24, -14, -46, -2, -34, 8],
+    ["#C4B5FD", -2, 0, -24, -6, -50, 9, -28, 14],
+    ["#99F6E4", -1, 2, -20, 4, -44, 18, -18, 14],
+    ["#FDE68A", -1, -1, -18, -9, -36, 3, -16, 7]
+  ];
+  for (let i = 0; i < ribbons.length; i++) {
+    const [col, sx, sy, c1x, c1y, ex, ey, c2x, c2y] = ribbons[i];
+    tl.fillStyle = col;
+    tl.globalAlpha = 0.9;
+    tl.beginPath();
+    tl.moveTo(sx, sy);
+    tl.quadraticCurveTo(c1x, c1y, ex, ey);
+    tl.quadraticCurveTo(c2x, c2y, sx - 2, sy + 4.5);
+    tl.closePath();
+    tl.fill();
+  }
+  tl.globalAlpha = 1;
+
+  // 3. Slender leaping pearlescent equine torso + dynamic airborne gallop legs & gold hooves
+  const body = document.createElement("canvas");
+  body.width = 148 * S;
+  body.height = 102 * S;
+  const b = body.getContext("2d");
+  b.scale(S, S);
+  b.translate(72, 48);
+
+  // Far tucked legs first
+  b.strokeStyle = "#DCD2EC";
+  b.lineWidth = 4.2;
+  b.lineCap = "round";
+  b.lineJoin = "round";
+  // Far foreleg bent gracefully forward-under
+  b.beginPath();
+  b.moveTo(18, 8);
+  b.lineTo(31, 15);
+  b.lineTo(25, 27);
+  b.stroke();
+  // Far hindleg trailing back
+  b.beginPath();
+  b.moveTo(-25, 8);
+  b.lineTo(-42, 19);
+  b.lineTo(-56, 25);
+  b.stroke();
+
+  // Flowing pastel neck mane crest tucked behind neck
+  const maneColors = ["#FDE68A", "#F9A8D4", "#C4B5FD", "#99F6E4"];
+  for (let i = 0; i < maneColors.length; i++) {
+    b.fillStyle = maneColors[i];
+    b.beginPath();
+    const my = -8 - i * 4.5;
+    b.moveTo(17, my);
+    b.quadraticCurveTo(4 - i * 2, my - 5, -2 - i * 2, my + 2);
+    b.quadraticCurveTo(8, my + 6, 19, my + 4);
+    b.closePath();
+    b.fill();
+  }
+
+  // Sculpted equine torso + proud arched neck
+  const coatGrad = b.createLinearGradient(-32, -24, 28, 16);
+  coatGrad.addColorStop(0, "#FFFFFF");
+  coatGrad.addColorStop(0.68, "#FBF7FF");
+  coatGrad.addColorStop(1, "#E5DCF4");
+  b.fillStyle = coatGrad;
+  b.beginPath();
+  b.moveTo(-30, -2);
+  b.bezierCurveTo(-18, -14, 4, -12, 18, -8);
+  // Arched equine neck up toward head pivot at (32, -24)
+  b.quadraticCurveTo(24, -22, 31, -28);
+  b.lineTo(39, -22);
+  b.bezierCurveTo(36, -6, 33, 6, 20, 12);
+  b.bezierCurveTo(2, 16, -20, 14, -30, 6);
+  b.bezierCurveTo(-36, 3, -36, -1, -30, -2);
+  b.closePath();
+  b.fill();
+
+  // Near legs (foreleg tucked dynamically, hindleg stretched cleanly in air)
+  b.strokeStyle = "#FFFFFF";
+  b.lineWidth = 4.5;
+  b.beginPath();
+  b.moveTo(22, 7);
+  b.lineTo(37, 13);
+  b.lineTo(33, 25);
+  b.stroke();
+  b.beginPath();
+  b.moveTo(-21, 7);
+  b.lineTo(-37, 19);
+  b.lineTo(-53, 28);
+  b.stroke();
+
+  // Subtle knee & pastern gold hoof tips
+  const hooves = [
+    [25, 27, 0.3],
+    [-56, 25, 0.5],
+    [33, 25, 0.2],
+    [-53, 28, 0.45]
+  ];
+  b.fillStyle = "#F3CA62";
+  for (let i = 0; i < hooves.length; i++) {
+    const [hx, hy, ang] = hooves[i];
+    b.save();
+    b.translate(hx, hy);
+    b.rotate(ang);
+    b.beginPath();
+    b.roundRect(-2.4, -1.6, 5.2, 3.6, 1.4);
+    b.fill();
+    b.restore();
+  }
+
+  // 4. Expressive unicorn head + pointed ear + pastel forelock + gleaming gold spiral horn (pivot at neck top (16, 40))
+  const head = document.createElement("canvas");
+  head.width = 76 * S;
+  head.height = 72 * S;
+  const h = head.getContext("2d");
+  h.scale(S, S);
+  h.translate(20, 44);
+
+  // Far ear & near pointed ear
+  h.fillStyle = "#E8DDF7";
+  h.beginPath();
+  h.moveTo(-1, -13);
+  h.lineTo(3, -24);
+  h.lineTo(7, -14);
+  h.closePath();
+  h.fill();
+
+  const headGrad = h.createLinearGradient(-10, -14, 24, 8);
+  headGrad.addColorStop(0, "#FFFFFF");
+  headGrad.addColorStop(1, "#EDE4FA");
+  h.fillStyle = headGrad;
+  h.beginPath();
+  h.moveTo(-9, 3);
+  h.quadraticCurveTo(-8, -12, 3, -15);
+  h.lineTo(25, -4);
+  h.quadraticCurveTo(28, 2, 22, 6);
+  h.quadraticCurveTo(8, 10, -4, 7);
+  h.closePath();
+  h.fill();
+
+  // Gentle rose-blush muzzle tint & warm dark eye
+  h.fillStyle = "rgba(248, 188, 206, 0.55)";
+  h.beginPath();
+  h.ellipse(22, 0.5, 3.6, 2.5, 0.2, 0, Math.PI * 2);
+  h.fill();
+
+  h.fillStyle = "#2E1C42";
+  h.beginPath();
+  h.ellipse(10.2, -4.5, 1.9, 2.2, -0.1, 0, Math.PI * 2);
+  h.fill();
+  h.fillStyle = "#FFFFFF";
+  h.beginPath();
+  h.arc(10.8, -5.2, 0.7, 0, Math.PI * 2);
+  h.fill();
+
+  // Near ear
+  h.fillStyle = "#FFFFFF";
+  h.beginPath();
+  h.moveTo(-4, -12);
+  h.lineTo(-2, -25);
+  h.lineTo(4, -14);
+  h.closePath();
+  h.fill();
+  h.fillStyle = "#FAD1DF";
+  h.beginPath();
+  h.moveTo(-2.5, -14);
+  h.lineTo(-1.5, -21);
+  h.lineTo(2, -15);
+  h.closePath();
+  h.fill();
+
+  // Pastel rainbow forelock curl
+  h.fillStyle = "#F9A8D4";
+  h.beginPath();
+  h.moveTo(2, -15);
+  h.quadraticCurveTo(10, -21, 14, -12);
+  h.quadraticCurveTo(7, -11, 2, -15);
+  h.fill();
+  h.fillStyle = "#C4B5FD";
+  h.beginPath();
+  h.moveTo(-3, -12);
+  h.quadraticCurveTo(4, -19, 9, -12);
+  h.closePath();
+  h.fill();
+
+  // Gleaming golden spiraled unicorn horn
+  const hornGrad = h.createLinearGradient(8, -14, 24, -36);
+  hornGrad.addColorStop(0, "#E29B24");
+  hornGrad.addColorStop(0.5, "#FFE88E");
+  hornGrad.addColorStop(1, "#FFFBE0");
+  h.fillStyle = hornGrad;
+  h.beginPath();
+  h.moveTo(7, -13);
+  h.lineTo(25, -36);
+  h.lineTo(12, -10);
+  h.closePath();
+  h.fill();
+
+  h.strokeStyle = "rgba(184, 114, 12, 0.52)";
+  h.lineWidth = 0.9;
+  h.beginPath();
+  h.moveTo(9, -15);
+  h.lineTo(13, -14);
+  h.moveTo(13, -20);
+  h.lineTo(17, -19);
+  h.moveTo(17, -25);
+  h.lineTo(20, -24);
+  h.stroke();
+
+  // 5. Tiny 2x pre-baked pastel stardust/star sparkle dots for zero-cost trail rendering
+  const sparkleColors = [
+    ["rgba(255, 244, 184, 1)", "rgba(253, 212, 108, 0.55)", "rgba(253, 212, 108, 0)"],
+    ["rgba(255, 224, 242, 1)", "rgba(249, 168, 212, 0.52)", "rgba(249, 168, 212, 0)"],
+    ["rgba(220, 248, 255, 1)", "rgba(165, 243, 252, 0.52)", "rgba(165, 243, 252, 0)"]
+  ];
+  const sparkles = sparkleColors.map(([c0, c1, c2]) => {
+    const sp = document.createElement("canvas");
+    sp.width = 18 * S;
+    sp.height = 18 * S;
+    const sc = sp.getContext("2d");
+    sc.scale(S, S);
+    const rg = sc.createRadialGradient(9, 9, 0.5, 9, 9, 8.5);
+    rg.addColorStop(0, c0);
+    rg.addColorStop(0.38, c1);
+    rg.addColorStop(1, c2);
+    sc.fillStyle = rg;
+    sc.fillRect(0, 0, 18, 18);
+    // Tiny cross-star glint
+    sc.fillStyle = "#FFFFFF";
+    sc.fillRect(8.4, 5.2, 1.2, 7.6);
+    sc.fillRect(5.2, 8.4, 7.6, 1.2);
+    return sp;
+  });
+
+  return {
+    wingFar: makeWing(true),
+    wingNear: makeWing(false),
+    tail,
+    body,
+    head,
+    sparkles
+  };
+}
+
+/**
+ * Meadow wildlife & celestial creature canvas layer:
+ * - Both Day & Night: A pearlescent winged flying unicorn soaring across the sky leaving soft stardust.
  * - Day mode: 2 slim baby lambs further back in the sunlit pasture (1 calm grazer, 1 playful hopper).
  * - Night mode: 1 copper fox trotting across middle ground + 1 very distant misty wolf shadow pausing periodically on the horizon to howl at the moonlit sky.
  */
@@ -380,6 +682,7 @@ export default function MeadowCreaturesCanvas({
     const lambSprites = buildLambSprites();
     const foxSprites = buildFoxSprites();
     const wolfSprites = buildWolfSprites();
+    const unicornSprites = buildUnicornSprites();
 
     let width = 0;
     let height = 0;
@@ -391,7 +694,8 @@ export default function MeadowCreaturesCanvas({
         lambCalm: isMob ? 0.41 : 0.78,
         lambPlayful: isMob ? 0.36 : 0.68,
         fox: isMob ? 0.56 : 0.9,
-        wolf: isMob ? 0.35 : 0.52
+        wolf: isMob ? 0.35 : 0.52,
+        unicorn: isMob ? 0.58 : 0.78
       };
     }
 
@@ -461,9 +765,41 @@ export default function MeadowCreaturesCanvas({
       };
     }
 
+    function createUnicorn() {
+      const w = width || window.innerWidth;
+      const isMob = w < 640;
+      const scales = computeCreatureScales(w);
+      return {
+        x: -96,
+        baseYFrac: isMob ? 0.37 : 0.508, // Open airy sky below gift cards, above distant horizon flowers
+        yOffset: 0,
+        pitch: 0,
+        dir: 1,
+        scale: scales.unicorn,
+        state: "rest",
+        restTimer: 320, // Soars smoothly right into view shortly after reaching the garden
+        flightPhase: 0,
+        wingPhase: 0,
+        emitAccum: 0
+      };
+    }
+
+    const stardust = Array.from({ length: 24 }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      life: 0,
+      maxLife: 700,
+      scale: 0.7,
+      kind: 0
+    }));
+
     let lambs = [];
     let fox = createFox();
     let wolf = createWolf();
+    let unicorn = createUnicorn();
 
     function resize() {
       const prevW = width || window.innerWidth;
@@ -494,6 +830,9 @@ export default function MeadowCreaturesCanvas({
           wolf.x *= rx;
           wolf.howlTargetX *= rx;
         }
+        if (unicorn.x >= -110 && unicorn.x <= prevW + 110) {
+          unicorn.x *= rx;
+        }
         lambs[0].scale = scales.lambCalm;
         lambs[0].yFrac = isMob ? 0.576 : 0.625;
         lambs[1].scale = scales.lambPlayful;
@@ -502,6 +841,8 @@ export default function MeadowCreaturesCanvas({
         fox.yFrac = isMob ? 0.63 : 0.648;
         wolf.scale = scales.wolf;
         wolf.yFrac = isMob ? 0.538 : 0.568;
+        unicorn.scale = scales.unicorn;
+        unicorn.baseYFrac = isMob ? 0.37 : 0.508;
       }
     }
 
@@ -747,6 +1088,93 @@ export default function MeadowCreaturesCanvas({
       ctx.restore();
     }
 
+    function spawnStardust(x, y, dir, sc) {
+      for (let i = 0; i < stardust.length; i++) {
+        const p = stardust[i];
+        if (!p.active) {
+          p.active = true;
+          p.x = x - dir * (28 + Math.random() * 26) * sc;
+          p.y = y + (Math.random() - 0.5) * 20 * sc;
+          p.vx = -dir * (0.25 + Math.random() * 0.45);
+          p.vy = (Math.random() - 0.35) * 0.35;
+          p.life = 0;
+          p.maxLife = 540 + Math.random() * 340;
+          p.scale = (0.55 + Math.random() * 0.55) * Math.max(0.75, sc);
+          p.kind = Math.floor(Math.random() * 3);
+          return;
+        }
+      }
+    }
+
+    function drawFlyingUnicorn(uni, alpha, nightFactor, now) {
+      if (alpha <= 0.02 || uni.state === "rest") return;
+      const x = uni.x;
+      const y = height * uni.baseYFrac + uni.yOffset;
+      const sc = uni.scale;
+      const wingWave = Math.sin(uni.wingPhase);
+
+      ctx.save();
+      // Subtle pearlescent moon/sunrise halo glow behind soaring Pegasus
+      const aura = ctx.createRadialGradient(x, y - 4 * sc, 2, x, y - 4 * sc, 74 * sc);
+      aura.addColorStop(
+        0,
+        nightFactor > 0.5
+          ? `rgba(218, 232, 255, ${0.26 * alpha})`
+          : `rgba(255, 240, 248, ${0.32 * alpha})`
+      );
+      aura.addColorStop(
+        0.55,
+        nightFactor > 0.5
+          ? `rgba(176, 198, 248, ${0.1 * alpha})`
+          : `rgba(255, 224, 236, ${0.12 * alpha})`
+      );
+      aura.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(x, y - 4 * sc, 74 * sc, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = alpha * (0.94 + nightFactor * 0.04);
+      ctx.translate(x, y);
+      ctx.scale(uni.dir * sc, sc);
+      ctx.rotate(uni.pitch);
+
+      // 1. Far wing beats slightly phase-shifted behind shoulders
+      ctx.save();
+      ctx.translate(8, -8);
+      ctx.scale(1, 0.72 + wingWave * 0.44);
+      ctx.rotate(-0.14 + wingWave * 0.24);
+      ctx.drawImage(unicornSprites.wingFar, -22, -54, 96, 76);
+      ctx.restore();
+
+      // 2. Flowing pastel rainbow tail trailing behind
+      ctx.save();
+      ctx.translate(-30, -1);
+      ctx.rotate(Math.sin(now * 0.011) * 0.14 + 0.05);
+      ctx.drawImage(unicornSprites.tail, -58, -18, 74, 52);
+      ctx.restore();
+
+      // 3. Leaping pearlescent body
+      ctx.drawImage(unicornSprites.body, -72, -48, 148, 102);
+
+      // 4. Head + spiral gold horn bobbing softly with wing stroke
+      ctx.save();
+      ctx.translate(34, -24);
+      ctx.rotate(-0.04 - wingWave * 0.05);
+      ctx.drawImage(unicornSprites.head, -20, -44, 76, 72);
+      ctx.restore();
+
+      // 5. Near feathered wing beating crisply across foreground shoulder
+      ctx.save();
+      ctx.translate(2, -6);
+      ctx.scale(1, 0.76 + wingWave * 0.48);
+      ctx.rotate(-0.08 + wingWave * 0.34);
+      ctx.drawImage(unicornSprites.wingNear, -22, -54, 96, 76);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
     function frame(now) {
       rafId = requestAnimationFrame(frame);
       if (document.hidden || backgroundPausedRef?.current) {
@@ -950,11 +1378,79 @@ export default function MeadowCreaturesCanvas({
         drawFox(fox, nightAlpha, now);
       }
 
+      // 3. Both Day & Night: Winged Flying Unicorn soaring across open sky + sparkling stardust trail
+      if (zoneAlpha > 0.02 && !reducedMotion) {
+        if (unicorn.state === "rest") {
+          unicorn.restTimer -= dt;
+          if (unicorn.restTimer <= 0) {
+            const fromLeft = unicorn.dir === -1 ? true : unicorn.x < width * 0.5 ? false : true;
+            const nextLeft = Math.random() < 0.5 ? fromLeft : !fromLeft;
+            unicorn.dir = nextLeft ? 1 : -1;
+            unicorn.x = nextLeft ? -96 : width + 96;
+            unicorn.baseYFrac = width < 640 ? 0.37 : 0.508;
+            unicorn.flightPhase = Math.random() * Math.PI * 2;
+            unicorn.wingPhase = 0;
+            unicorn.emitAccum = 0;
+            unicorn.state = "fly";
+          }
+        } else {
+          const speed = (width < 640 ? 1.48 : 1.95) * step;
+          unicorn.x += unicorn.dir * speed;
+          unicorn.flightPhase += 0.028 * step;
+          unicorn.wingPhase += 0.14 * step;
+          const amp = width < 640 ? 20 : 24;
+          const wingLift = Math.sin(unicorn.wingPhase - 0.6) * 2.2;
+          unicorn.yOffset = Math.sin(unicorn.flightPhase) * amp - wingLift;
+          unicorn.pitch = Math.cos(unicorn.flightPhase) * (width < 640 ? 0.11 : 0.085);
+
+          unicorn.emitAccum += dt;
+          if (unicorn.emitAccum >= 55) {
+            unicorn.emitAccum = 0;
+            spawnStardust(unicorn.x, height * unicorn.baseYFrac + unicorn.yOffset, unicorn.dir, unicorn.scale);
+          }
+
+          if ((unicorn.dir === 1 && unicorn.x > width + 112) || (unicorn.dir === -1 && unicorn.x < -112)) {
+            unicorn.state = "rest";
+            unicorn.restTimer = 4200 + Math.random() * 3200;
+          }
+        }
+
+        // Update & draw stardust trail behind unicorn
+        for (let i = 0; i < stardust.length; i++) {
+          const p = stardust[i];
+          if (!p.active) continue;
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            p.active = false;
+            continue;
+          }
+          p.x += p.vx * step;
+          p.y += p.vy * step;
+          const t = p.life / p.maxLife;
+          const fade = Math.sin(t * Math.PI) * 0.85 * zoneAlpha;
+          const sz = 18 * p.scale * (1 - t * 0.35);
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.drawImage(unicornSprites.sparkles[p.kind], p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+          ctx.restore();
+        }
+
+        drawFlyingUnicorn(unicorn, zoneAlpha, nightMorph, now);
+      } else if (zoneAlpha > 0.02 && reducedMotion) {
+        unicorn.state = "fly";
+        unicorn.x = width * 0.78;
+        unicorn.dir = -1;
+        unicorn.yOffset = 0;
+        unicorn.pitch = -0.05;
+        drawFlyingUnicorn(unicorn, zoneAlpha, nightMorph, now);
+      }
+
       canvas.dataset.mode = nightMorph > 0.5 ? "night" : "day";
       canvas.dataset.lambsActive = String(activeLambs);
       canvas.dataset.lamb1State = lambs[1]?.state || "";
       canvas.dataset.foxState = fox.state;
       canvas.dataset.wolfState = wolf.state;
+      canvas.dataset.unicornState = unicorn.state;
     }
 
     rafId = requestAnimationFrame(frame);
