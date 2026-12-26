@@ -707,96 +707,6 @@ function reducedInitZero() {
   return 0;
 }
 
-const HERO_LAL_GLYPHS = [
-  {
-    ch: "L",
-    t0: 0.0,
-    t1: 0.34,
-    brushEm: 0.22,
-    pts: [
-      [0.08, -0.7],
-      [0.46, -0.7],
-      [0.29, -0.69],
-      [0.21, -0.38],
-      [0.12, -0.03],
-      [-0.01, -0.02],
-      [0.27, -0.02],
-      [0.48, -0.04],
-      [0.52, -0.18]
-    ]
-  },
-  {
-    ch: "a",
-    t0: 0.35,
-    t1: 0.69,
-    brushEm: 0.21,
-    pts: [
-      [0.39, -0.48],
-      [0.25, -0.53],
-      [0.11, -0.44],
-      [0.03, -0.24],
-      [0.05, -0.06],
-      [0.17, -0.01],
-      [0.32, -0.14],
-      [0.43, -0.49],
-      [0.39, -0.28],
-      [0.36, -0.07],
-      [0.41, -0.01],
-      [0.48, -0.09]
-    ]
-  },
-  {
-    ch: "l",
-    t0: 0.7,
-    t1: 1.0,
-    brushEm: 0.21,
-    pts: [
-      [0.08, -0.78],
-      [0.28, -0.79],
-      [0.24, -0.6],
-      [0.16, -0.3],
-      [0.09, -0.05],
-      [0.11, -0.01],
-      [0.21, -0.01],
-      [0.31, -0.1]
-    ]
-  }
-];
-
-function sampleGlyphPolyline(pts, p) {
-  if (!pts.length) return { sub: [], nib: [0, 0] };
-  if (p <= 0) return { sub: [pts[0]], nib: pts[0] };
-  if (p >= 1) return { sub: pts, nib: pts[pts.length - 1] };
-
-  let totalLen = 0;
-  const segLens = [];
-  for (let i = 1; i < pts.length; i++) {
-    const len = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    segLens.push(len);
-    totalLen += len;
-  }
-  const target = p * Math.max(0.0001, totalLen);
-  let acc = 0;
-  const sub = [pts[0]];
-  let nib = pts[0];
-  for (let i = 1; i < pts.length; i++) {
-    const l = segLens[i - 1];
-    if (acc + l >= target) {
-      const f = l > 0 ? (target - acc) / l : 1;
-      nib = [
-        pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f,
-        pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f
-      ];
-      sub.push(nib);
-      break;
-    }
-    sub.push(pts[i]);
-    acc += l;
-    nib = pts[i];
-  }
-  return { sub, nib };
-}
-
 /**
  * Opening 3D Hero Rose Bouquet Scene (Three.js + GSAP).
  * Living silk-velvet petals with individual breeze tremor opening petal-by-petal inside a 3D orbit.
@@ -805,8 +715,7 @@ export default function HeroBouquet({ mouseRef, onIntroComplete, backgroundPause
   const sectionRef = useRef(null);
   const mountRef = useRef(null);
   const titleRef = useRef(null);
-  const titleCanvasRef = useRef(null);
-  const writeProgressRef = useRef(0);
+  const headingRef = useRef(null);
   const introCbRef = useRef(onIntroComplete);
   introCbRef.current = onIntroComplete;
 
@@ -1295,14 +1204,61 @@ export default function HeroBouquet({ mouseRef, onIntroComplete, backgroundPause
 
     const ctx = gsap.context(() => {
       gsap.ticker.lagSmoothing(1200, 16);
+      const hEl = headingRef.current;
       if (reducedMotion) {
-        writeProgressRef.current = 1;
+        if (hEl) {
+          hEl.dataset.revealProgress = "1.000";
+          gsap.set(hEl, { opacity: 1, y: 0, scale: 1 });
+          hEl.style.maskImage = "none";
+          hEl.style.webkitMaskImage = "none";
+        }
         return;
       }
 
+      const maskGrad = "linear-gradient(90deg, #000 0%, #000 44%, rgba(0,0,0,0) 60%, rgba(0,0,0,0) 100%)";
+      if (hEl) {
+        hEl.dataset.revealProgress = "0.000";
+        hEl.style.maskImage = maskGrad;
+        hEl.style.webkitMaskImage = maskGrad;
+        hEl.style.maskSize = "260% 100%";
+        hEl.style.webkitMaskSize = "260% 100%";
+        hEl.style.maskRepeat = "no-repeat";
+        hEl.style.webkitMaskRepeat = "no-repeat";
+        hEl.style.maskPosition = "100% 0%";
+        hEl.style.webkitMaskPosition = "100% 0%";
+      }
+
+      const titleState = { p: 0 };
       const tl = gsap.timeline();
       // Continuous 10-second biological time-lapse from 0% sprout to 100% open bouquet
       tl.to(animState, { timelapse: 1, duration: 10.0, ease: "none" }, 0.0);
+
+      // Crisp, brisk (~1.85s) feathered silk-ink sweep on real Playfair Display italic DOM typography
+      if (hEl) {
+        gsap.set(hEl, { opacity: 0, y: 10, scale: 0.965 });
+        tl.to(hEl, { opacity: 1, duration: 0.9, ease: "sine.out" }, 0.25);
+        tl.to(hEl, { y: 0, scale: 1, duration: 1.4, ease: "power2.out" }, 0.25);
+        tl.to(
+          titleState,
+          {
+            p: 1,
+            duration: 1.85,
+            ease: "power2.out",
+            onUpdate: () => {
+              const posX = `${(1 - titleState.p) * 100}% 0%`;
+              hEl.style.maskPosition = posX;
+              hEl.style.webkitMaskPosition = posX;
+              hEl.dataset.revealProgress = titleState.p.toFixed(3);
+            },
+            onComplete: () => {
+              hEl.style.maskImage = "none";
+              hEl.style.webkitMaskImage = "none";
+              hEl.dataset.revealProgress = "1.000";
+            }
+          },
+          0.25
+        );
+      }
 
       // Camera gracefully tracks upward with shoots, orbiting smoothly over the blooming crown
       tl.to(
@@ -1340,211 +1296,6 @@ export default function HeroBouquet({ mouseRef, onIntroComplete, backgroundPause
         11.5
       );
     }, sectionRef);
-
-    // Pre-baked handwriting canvas controller synced directly to Playfair Display italic & rose growth
-    const titleCanvas = titleCanvasRef.current;
-    const tCtx = titleCanvas ? titleCanvas.getContext("2d", { alpha: true }) : null;
-    let titleW = 0;
-    let titleH = 0;
-    let titleDpr = 1;
-    let bakedChars = [];
-    let maskCanvas = null;
-    let maskCtx = null;
-    let workCanvas = null;
-    let workCtx = null;
-    let lastRenderedWriteP = -1;
-    const nibSparks = Array.from({ length: 14 }, () => ({
-      active: false,
-      x: 0,
-      y: 0,
-      vx: 0,
-      vy: 0,
-      life: 0,
-      maxLife: 450,
-      size: 2
-    }));
-
-    function bakeTitleGlyphs() {
-      if (!titleCanvas || !tCtx) return;
-      const fontSize = Math.round(Math.min(86, Math.max(44, window.innerWidth * 0.08)));
-      titleDpr = Math.min(window.devicePixelRatio || 1, 2);
-      titleW = Math.ceil(fontSize * 3.15);
-      titleH = Math.ceil(fontSize * 1.65);
-      titleCanvas.width = Math.floor(titleW * titleDpr);
-      titleCanvas.height = Math.floor(titleH * titleDpr);
-      titleCanvas.style.width = `${titleW}px`;
-      titleCanvas.style.height = `${titleH}px`;
-
-      if (!maskCanvas) {
-        maskCanvas = document.createElement("canvas");
-        maskCtx = maskCanvas.getContext("2d");
-        workCanvas = document.createElement("canvas");
-        workCtx = workCanvas.getContext("2d");
-      }
-      maskCanvas.width = titleCanvas.width;
-      maskCanvas.height = titleCanvas.height;
-      workCanvas.width = titleCanvas.width;
-      workCanvas.height = titleCanvas.height;
-
-      const font = `italic 500 ${fontSize}px 'Playfair Display', Georgia, serif`;
-      tCtx.setTransform(titleDpr, 0, 0, titleDpr, 0, 0);
-      tCtx.font = font;
-      tCtx.textBaseline = "alphabetic";
-      const ls = fontSize * 0.04;
-      const widths = HERO_LAL_GLYPHS.map((g) => tCtx.measureText(g.ch).width);
-      const totalW = widths.reduce((a, b) => a + b, 0) + ls * (HERO_LAL_GLYPHS.length - 1);
-      let cursorX = (titleW - totalW) * 0.5;
-      const baseY = titleH * 0.68;
-
-      bakedChars = HERO_LAL_GLYPHS.map((spec, idx) => {
-        const x0 = cursorX;
-        cursorX += widths[idx] + ls;
-
-        const gc = document.createElement("canvas");
-        gc.width = titleCanvas.width;
-        gc.height = titleCanvas.height;
-        const gg = gc.getContext("2d");
-        gg.setTransform(titleDpr, 0, 0, titleDpr, 0, 0);
-        gg.font = font;
-        gg.textBaseline = "alphabetic";
-        // Pre-bake exact warm cream-gold glow + drop shadow matching original <h1> style
-        gg.save();
-        gg.shadowColor = "rgba(0, 0, 0, 0.65)";
-        gg.shadowBlur = 24;
-        gg.shadowOffsetY = 7;
-        gg.fillStyle = "#FFF6EE";
-        gg.fillText(spec.ch, x0, baseY);
-        gg.restore();
-
-        gg.save();
-        gg.shadowColor = "rgba(255, 212, 178, 0.28)";
-        gg.shadowBlur = 18;
-        gg.fillStyle = "#FFF6EE";
-        gg.fillText(spec.ch, x0, baseY);
-        gg.restore();
-
-        return {
-          spec,
-          glyphCanvas: gc,
-          x0,
-          baseY,
-          fontSize
-        };
-      });
-      lastRenderedWriteP = -1;
-    }
-
-    bakeTitleGlyphs();
-    let titleFontCancelled = false;
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (!titleFontCancelled) bakeTitleGlyphs();
-      });
-    }
-    window.addEventListener("resize", bakeTitleGlyphs);
-
-    function drawHandwrittenLal(writeP, dtSec) {
-      if (!titleCanvas || !tCtx || !bakedChars.length) return;
-      const done = writeP >= 0.999;
-      const anySparkActive = nibSparks.some((s) => s.active);
-      if (done && lastRenderedWriteP >= 0.999 && !anySparkActive) return;
-      lastRenderedWriteP = writeP;
-
-      titleCanvas.dataset.writeProgress = writeP.toFixed(3);
-      tCtx.setTransform(titleDpr, 0, 0, titleDpr, 0, 0);
-      tCtx.clearRect(0, 0, titleW, titleH);
-
-      let activeNib = null;
-
-      for (let i = 0; i < bakedChars.length; i++) {
-        const { spec, glyphCanvas, x0, baseY, fontSize } = bakedChars[i];
-        if (writeP <= spec.t0) continue;
-
-        if (writeP >= spec.t1) {
-          tCtx.drawImage(glyphCanvas, 0, 0, titleW, titleH);
-          continue;
-        }
-
-        const localP = smoothstep(spec.t0, spec.t1, writeP);
-        const { sub, nib } = sampleGlyphPolyline(spec.pts, localP);
-        activeNib = [x0 + nib[0] * fontSize, baseY + nib[1] * fontSize];
-
-        // Mask solely on this letter's own isolated scratch buffers so adjacent letters never bleed
-        maskCtx.setTransform(titleDpr, 0, 0, titleDpr, 0, 0);
-        maskCtx.clearRect(0, 0, titleW, titleH);
-        maskCtx.lineCap = "round";
-        maskCtx.lineJoin = "round";
-        maskCtx.strokeStyle = "#FFFFFF";
-        maskCtx.lineWidth = spec.brushEm * fontSize;
-        maskCtx.beginPath();
-        for (let k = 0; k < sub.length; k++) {
-          const px = x0 + sub[k][0] * fontSize;
-          const py = baseY + sub[k][1] * fontSize;
-          if (k === 0) maskCtx.moveTo(px, py);
-          else maskCtx.lineTo(px, py);
-        }
-        if (sub.length === 1) {
-          maskCtx.lineTo(x0 + sub[0][0] * fontSize + 0.1, baseY + sub[0][1] * fontSize);
-        }
-        maskCtx.stroke();
-
-        workCtx.setTransform(titleDpr, 0, 0, titleDpr, 0, 0);
-        workCtx.clearRect(0, 0, titleW, titleH);
-        workCtx.globalCompositeOperation = "source-over";
-        workCtx.drawImage(maskCanvas, 0, 0, titleW, titleH);
-        workCtx.globalCompositeOperation = "source-in";
-        workCtx.drawImage(glyphCanvas, 0, 0, titleW, titleH);
-        workCtx.globalCompositeOperation = "source-over";
-
-        tCtx.drawImage(workCanvas, 0, 0, titleW, titleH);
-      }
-
-      if (activeNib && !reducedMotion) {
-        const [nx, ny] = activeNib;
-        const nibGlow = tCtx.createRadialGradient(nx, ny, 0.5, nx, ny, 14);
-        nibGlow.addColorStop(0, "rgba(255, 250, 224, 0.95)");
-        nibGlow.addColorStop(0.4, "rgba(255, 214, 152, 0.45)");
-        nibGlow.addColorStop(1, "rgba(255, 214, 152, 0)");
-        tCtx.fillStyle = nibGlow;
-        tCtx.beginPath();
-        tCtx.arc(nx, ny, 14, 0, Math.PI * 2);
-        tCtx.fill();
-
-        if (Math.random() < 0.42) {
-          for (let j = 0; j < nibSparks.length; j++) {
-            if (!nibSparks[j].active) {
-              nibSparks[j].active = true;
-              nibSparks[j].x = nx + (Math.random() - 0.5) * 4;
-              nibSparks[j].y = ny + (Math.random() - 0.5) * 4;
-              nibSparks[j].vx = (Math.random() - 0.5) * 0.4;
-              nibSparks[j].vy = -0.15 - Math.random() * 0.35;
-              nibSparks[j].life = 0;
-              nibSparks[j].maxLife = 340 + Math.random() * 240;
-              nibSparks[j].size = 1.4 + Math.random() * 1.4;
-              break;
-            }
-          }
-        }
-      }
-
-      const dtMs = dtSec * 1000;
-      for (let j = 0; j < nibSparks.length; j++) {
-        const sp = nibSparks[j];
-        if (!sp.active) continue;
-        sp.life += dtMs;
-        if (sp.life >= sp.maxLife) {
-          sp.active = false;
-          continue;
-        }
-        sp.x += sp.vx * (dtMs / 16.67);
-        sp.y += sp.vy * (dtMs / 16.67);
-        const alpha = Math.sin((sp.life / sp.maxLife) * Math.PI) * 0.9;
-        tCtx.fillStyle = `rgba(255, 232, 182, ${alpha})`;
-        tCtx.beginPath();
-        tCtx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
-        tCtx.fill();
-      }
-    }
 
     let rafId = 0;
     let isHeroVisible = true;
@@ -1585,7 +1336,6 @@ export default function HeroBouquet({ mouseRef, onIntroComplete, backgroundPause
       if (!reducedMotion) {
         const damp = 1 - Math.exp(-dtSec * 8.0);
         smoothTimelapse += (animState.timelapse - smoothTimelapse) * damp;
-        writeProgressRef.current = THREE.MathUtils.clamp((smoothTimelapse - 0.04) / 0.88, 0, 1);
 
         stemObjects.forEach((obj, idx) => {
           // Unified biological clock for this stem (starts at 0, grows continuously over 10s)
@@ -1668,14 +1418,11 @@ export default function HeroBouquet({ mouseRef, onIntroComplete, backgroundPause
       camera.lookAt(0, curTargetY, 0);
 
       renderer.render(scene, camera);
-      drawHandwrittenLal(writeProgressRef.current, dtSec);
     }
 
     rafId = requestAnimationFrame(renderLoop);
 
     return () => {
-      titleFontCancelled = true;
-      window.removeEventListener("resize", bakeTitleGlyphs);
       cancelAnimationFrame(rafId);
       if (visObserver) visObserver.disconnect();
       window.removeEventListener("resize", handleResize);
@@ -1722,14 +1469,19 @@ export default function HeroBouquet({ mouseRef, onIntroComplete, backgroundPause
         }}
       />
 
-      <header ref={titleRef} className="relative z-20 flex flex-col items-center justify-center pointer-events-none">
-        <h1 className="sr-only">Lal</h1>
-        <canvas
-          ref={titleCanvasRef}
-          data-testid="hero-lal-canvas"
-          aria-hidden="true"
-          className="block"
-        />
+      <header ref={titleRef} className="relative z-20 text-center pointer-events-none">
+        <div className="relative inline-block px-3">
+          <h1
+            ref={headingRef}
+            data-testid="hero-lal-heading"
+            className="font-serif italic font-medium tracking-[0.04em] text-[#FFF6EE] text-[clamp(44px,8vw,86px)] leading-none"
+            style={{
+              textShadow: "0 10px 42px rgba(0, 0, 0, 0.65), 0 0 28px rgba(255, 212, 178, 0.22)"
+            }}
+          >
+            Lal
+          </h1>
+        </div>
       </header>
 
       <div ref={mountRef} className="absolute inset-0 z-10 pointer-events-none" aria-hidden="true" />
