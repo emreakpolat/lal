@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 export const NEW_YEAR_STORAGE_KEY = "hilal_nye_gifts_v2";
 export const ENABLE_COOLDOWN = true;
-export const COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 1 hafta (7 gün)
+export const COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 saat
 export const WEB3FORMS_ACCESS_KEY = "c4feaa99-9777-4b8d-8d49-d0a99ec3fce6";
 export const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 
@@ -104,8 +104,8 @@ export const GIFT_BOXES = [
 
 export function formatRemaining(ms) {
   const safe = Math.max(0, Math.floor(ms / 1000));
-  const days = Math.floor(safe / 86400);
-  if (days >= 1) {
+  if (safe > 86400) {
+    const days = Math.floor(safe / 86400);
     const hrs = Math.floor((safe % 86400) / 3600);
     return `${days}g ${hrs}sa`;
   }
@@ -117,12 +117,14 @@ export function formatRemaining(ms) {
 
 export function formatVerboseRemaining(ms) {
   const safe = Math.max(1, Math.ceil(ms / 1000));
-  const days = Math.floor(safe / 86400);
-  const hrs = Math.floor((safe % 86400) / 3600);
-  const mins = Math.floor((safe % 3600) / 60);
-  if (days >= 1) {
+  if (safe > 86400) {
+    const days = Math.floor(safe / 86400);
+    const hrs = Math.floor((safe % 86400) / 3600);
+    const mins = Math.floor((safe % 3600) / 60);
     return `${days} gün ${hrs} saat ${mins} dakika`;
   }
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
   if (hrs >= 1) {
     return `${hrs} saat ${mins} dakika`;
   }
@@ -636,8 +638,8 @@ export function GiftMiniatureSVG({ boxId }) {
 }
 
 /**
- * 1-week cooldown New Year Gift Box Showcase floating cleanly over the Sunrise Flower Meadow sky.
- * Selecting one box locks the remaining boxes for 7 days while allowing re-viewing the chosen prize.
+ * 24-hour cooldown New Year Gift Box Showcase floating cleanly over the Sunrise Flower Meadow sky.
+ * Selecting one box locks the remaining boxes for 24 hours while allowing re-viewing the chosen prize.
  */
 export default function NewYearGifts({ eventState, onOpenBox, backgroundPausedRef }) {
   const [shakingId, setShakingId] = useState(null);
@@ -801,7 +803,7 @@ export default function NewYearGifts({ eventState, onOpenBox, backgroundPausedRe
                   {isOpened
                     ? "Hediyeni yeniden gör"
                     : isLocked
-                    ? "1 hafta bekleme aktif"
+                    ? "24 saat bekleme aktif"
                     : box.subtitle}
                 </p>
               </div>

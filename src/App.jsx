@@ -161,7 +161,7 @@ export default function App() {
     const cooldownLeft =
       ENABLE_COOLDOWN && prev.lastOpenedAt ? Math.max(0, prev.lastOpenedAt + COOLDOWN_MS - now) : 0;
 
-    // Allow re-viewing an already opened gift box; block any OTHER box during the 1-week cooldown
+    // Allow re-viewing an already opened gift box; block any OTHER box during the 24-hour cooldown
     if (!alreadyOpened && cooldownLeft > 0) return;
 
     const selectedBox = GIFT_BOXES.find((b) => b.id === boxId);
