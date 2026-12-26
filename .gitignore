@@ -1,0 +1,16 @@
+# Dependencies & Vite caches
+node_modules/
+.npm/
+*.local
+
+# Secrets & env
+.env
+.env.*
+*.log
+*.key
+*.pem
+
+# IDE / OS artifacts
+.vscode/
+.DS_Store
+Thumbs.db
