@@ -660,10 +660,243 @@ function buildUnicornSprites() {
 }
 
 /**
+ * Festive storybook Santa Claus + ruby-gold sleigh & galloping reindeer sprites (2x offscreen)
+ * that soar across the moonlit night sky replacing the daytime unicorn.
+ */
+function buildSantaSleighSprites() {
+  const S = 2;
+
+  // 1. Sleigh + Santa + Gift Bag (facing right, center pivot around (92, 62))
+  const sleigh = document.createElement("canvas");
+  sleigh.width = 186 * S;
+  sleigh.height = 116 * S;
+  const g = sleigh.getContext("2d");
+  g.scale(S, S);
+  g.translate(92, 62);
+
+  // Peeking holiday gift boxes in back of sleigh
+  const gifts = [
+    [-44, -22, 18, 16, "#166534", "#FDE68A", -0.18],
+    [-28, -26, 16, 18, "#1E3A8A", "#F9A8D4", 0.08],
+    [-36, -14, 15, 14, "#B91C1C", "#FDE047", -0.05]
+  ];
+  for (let i = 0; i < gifts.length; i++) {
+    const [gx, gy, gw, gh, fill, rib, rot] = gifts[i];
+    g.save();
+    g.translate(gx, gy);
+    g.rotate(rot);
+    g.fillStyle = fill;
+    g.beginPath();
+    g.roundRect(-gw * 0.5, -gh * 0.5, gw, gh, 2.5);
+    g.fill();
+    g.fillStyle = rib;
+    g.fillRect(-1.5, -gh * 0.5, 3, gh);
+    g.fillRect(-gw * 0.5, -1.5, gw, 3);
+    g.restore();
+  }
+
+  // Ornate ruby-crimson sleigh carriage
+  const sleighGrad = g.createLinearGradient(-56, -24, 48, 22);
+  sleighGrad.addColorStop(0, "#6E0819");
+  sleighGrad.addColorStop(0.55, "#BC1835");
+  sleighGrad.addColorStop(1, "#E23453");
+  g.fillStyle = sleighGrad;
+  g.beginPath();
+  g.moveTo(-56, -18);
+  g.bezierCurveTo(-50, 12, -16, 20, 32, 16);
+  g.quadraticCurveTo(48, 14, 44, -4);
+  g.quadraticCurveTo(32, -8, 20, 2);
+  g.quadraticCurveTo(0, 6, -22, -14);
+  g.quadraticCurveTo(-38, -26, -56, -18);
+  g.closePath();
+  g.fill();
+
+  // Gilded sleigh rim trim
+  g.strokeStyle = "#FCE38A";
+  g.lineWidth = 2.4;
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(-56, -18);
+  g.quadraticCurveTo(-38, -26, -22, -14);
+  g.quadraticCurveTo(0, 6, 20, 2);
+  g.quadraticCurveTo(34, -8, 44, -4);
+  g.stroke();
+
+  // Santa Claus sitting proudly at helm
+  // Crimson coat torso & shoulder
+  g.fillStyle = "#C81B36";
+  g.beginPath();
+  g.ellipse(8, -10, 14, 15, -0.1, 0, Math.PI * 2);
+  g.fill();
+  // White fur collar & cuff trim
+  g.fillStyle = "#FFFFFF";
+  g.beginPath();
+  g.ellipse(10, -21, 10, 4.5, -0.05, 0, Math.PI * 2);
+  g.fill();
+  // Outstretched sleeve arm holding reins
+  g.strokeStyle = "#C81B36";
+  g.lineWidth = 6.5;
+  g.beginPath();
+  g.moveTo(14, -14);
+  g.lineTo(31, -12);
+  g.stroke();
+  g.fillStyle = "#FFFFFF";
+  g.beginPath();
+  g.arc(30, -12, 3.6, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#2E151B";
+  g.beginPath();
+  g.arc(34, -12, 3.2, 0, Math.PI * 2);
+  g.fill();
+
+  // Warm rosy Santa face
+  g.fillStyle = "#FBD2C4";
+  g.beginPath();
+  g.arc(13, -30, 8.2, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#F48FB1";
+  g.beginPath();
+  g.arc(15, -28, 2.3, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#241310";
+  g.beginPath();
+  g.arc(17.5, -31.5, 1.3, 0, Math.PI * 2);
+  g.fill();
+
+  // Flowing white beard & mustache
+  g.fillStyle = "#FFFFFF";
+  g.beginPath();
+  g.moveTo(6, -27);
+  g.quadraticCurveTo(18, -28, 22, -23);
+  g.quadraticCurveTo(22, -13, 12, -11);
+  g.quadraticCurveTo(4, -15, 6, -27);
+  g.closePath();
+  g.fill();
+
+  // Classic trailing Santa hat + white trim + pom-pom
+  g.fillStyle = "#D11B38";
+  g.beginPath();
+  g.moveTo(4, -34);
+  g.quadraticCurveTo(11, -50, 21, -35);
+  g.quadraticCurveTo(10, -43, -4, -39);
+  g.quadraticCurveTo(0, -34, 4, -34);
+  g.closePath();
+  g.fill();
+  g.fillStyle = "#FFFFFF";
+  g.beginPath();
+  g.ellipse(12, -35, 9.5, 3.2, 0.05, 0, Math.PI * 2);
+  g.fill();
+  g.beginPath();
+  g.arc(-5, -39, 3.4, 0, Math.PI * 2);
+  g.fill();
+
+  // Curled golden sleigh runners
+  g.strokeStyle = "#FFE58F";
+  g.lineWidth = 2.8;
+  g.beginPath();
+  g.moveTo(-14, 15);
+  g.lineTo(-18, 27);
+  g.moveTo(20, 15);
+  g.lineTo(18, 27);
+  g.moveTo(-54, 27);
+  g.lineTo(40, 27);
+  g.quadraticCurveTo(56, 26, 59, 13);
+  g.quadraticCurveTo(60, 7, 52, 9);
+  g.stroke();
+
+  // 2. Galloping Reindeer sprite (body, antlers, jingle collar & Rudolph's glowing red nose!)
+  const deer = document.createElement("canvas");
+  deer.width = 112 * S;
+  deer.height = 82 * S;
+  const d = deer.getContext("2d");
+  d.scale(S, S);
+  d.translate(54, 44);
+
+  const furGrad = d.createLinearGradient(-22, -14, 22, 12);
+  furGrad.addColorStop(0, "#8B4E24");
+  furGrad.addColorStop(0.6, "#BA703C");
+  furGrad.addColorStop(1, "#A05C2E");
+  d.fillStyle = furGrad;
+
+  // Tail puff
+  d.fillStyle = "#F7E6D2";
+  d.beginPath();
+  d.ellipse(-22, -2, 4.5, 2.5, -0.5, 0, Math.PI * 2);
+  d.fill();
+
+  // Torso & arched neck & head
+  d.fillStyle = furGrad;
+  d.beginPath();
+  d.moveTo(-20, 1);
+  d.bezierCurveTo(-14, -9, 4, -8, 13, -6);
+  d.quadraticCurveTo(18, -16, 22, -21);
+  d.lineTo(35, -15);
+  d.quadraticCurveTo(36, -10, 26, -8);
+  d.bezierCurveTo(22, 0, 18, 7, 10, 9);
+  d.bezierCurveTo(-2, 11, -15, 9, -20, 1);
+  d.closePath();
+  d.fill();
+
+  // Cream chest fur
+  d.fillStyle = "#F6DFC6";
+  d.beginPath();
+  d.ellipse(15, -2, 4.8, 7.5, 0.35, 0, Math.PI * 2);
+  d.fill();
+
+  // Branching antlers
+  d.strokeStyle = "#4A2914";
+  d.lineWidth = 2.0;
+  d.lineCap = "round";
+  d.beginPath();
+  d.moveTo(21, -20);
+  d.lineTo(14, -34);
+  d.lineTo(19, -39);
+  d.moveTo(16, -28);
+  d.lineTo(10, -30);
+  d.moveTo(23, -20);
+  d.lineTo(25, -35);
+  d.lineTo(30, -38);
+  d.moveTo(25, -28);
+  d.lineTo(31, -29);
+  d.stroke();
+
+  // Crimson collar + golden bell
+  d.strokeStyle = "#C91C38";
+  d.lineWidth = 3.0;
+  d.beginPath();
+  d.moveTo(12, -10);
+  d.lineTo(20, -3);
+  d.stroke();
+  d.fillStyle = "#FFE074";
+  d.beginPath();
+  d.arc(19, -1, 2.4, 0, Math.PI * 2);
+  d.fill();
+
+  // Bright dark eye & Rudolph's glowing ruby nose
+  d.fillStyle = "#1E0F0A";
+  d.beginPath();
+  d.arc(26.5, -15, 1.3, 0, Math.PI * 2);
+  d.fill();
+  const noseGlow = d.createRadialGradient(35.5, -14, 0.5, 35.5, -14, 6.5);
+  noseGlow.addColorStop(0, "rgba(255, 70, 96, 0.95)");
+  noseGlow.addColorStop(0.5, "rgba(255, 45, 80, 0.35)");
+  noseGlow.addColorStop(1, "rgba(255, 45, 80, 0)");
+  d.fillStyle = noseGlow;
+  d.beginPath();
+  d.arc(35.5, -14, 6.5, 0, Math.PI * 2);
+  d.fill();
+  d.fillStyle = "#FF3358";
+  d.beginPath();
+  d.arc(35.5, -14, 2.1, 0, Math.PI * 2);
+  d.fill();
+
+  return { sleigh, deer };
+}
+
+/**
  * Meadow wildlife & celestial creature canvas layer:
- * - Both Day & Night: A pearlescent winged flying unicorn soaring across the sky leaving soft stardust.
- * - Day mode: 2 slim baby lambs further back in the sunlit pasture (1 calm grazer, 1 playful hopper).
- * - Night mode: 1 copper fox trotting across middle ground + 1 very distant misty wolf shadow pausing periodically on the horizon to howl at the moonlit sky.
+ * - Day mode: 2 slim baby lambs in the sunlit pasture + pearlescent winged unicorn soaring across the sky.
+ * - Night mode: 1 copper fox + 1 distant howling wolf shadow + Santa Claus flying across the starry sky in his reindeer sleigh.
  */
 export default function MeadowCreaturesCanvas({
   scrollProgressRef,
@@ -683,6 +916,7 @@ export default function MeadowCreaturesCanvas({
     const foxSprites = buildFoxSprites();
     const wolfSprites = buildWolfSprites();
     const unicornSprites = buildUnicornSprites();
+    const santaSprites = buildSantaSleighSprites();
 
     let width = 0;
     let height = 0;
@@ -695,7 +929,8 @@ export default function MeadowCreaturesCanvas({
         lambPlayful: isMob ? 0.36 : 0.68,
         fox: isMob ? 0.56 : 0.9,
         wolf: isMob ? 0.35 : 0.52,
-        unicorn: isMob ? 0.58 : 0.78
+        unicorn: isMob ? 0.58 : 0.78,
+        santa: isMob ? 0.46 : 0.72
       };
     }
 
@@ -784,6 +1019,25 @@ export default function MeadowCreaturesCanvas({
       };
     }
 
+    function createSantaSleigh() {
+      const w = width || window.innerWidth;
+      const isMob = w < 640;
+      const scales = computeCreatureScales(w);
+      return {
+        x: -175,
+        baseYFrac: isMob ? 0.355 : 0.502,
+        yOffset: 0,
+        pitch: 0,
+        dir: 1,
+        scale: scales.santa,
+        state: "rest",
+        restTimer: 360,
+        flightPhase: 0,
+        stridePhase: 0,
+        emitAccum: 0
+      };
+    }
+
     const stardust = Array.from({ length: 24 }, () => ({
       active: false,
       x: 0,
@@ -800,6 +1054,7 @@ export default function MeadowCreaturesCanvas({
     let fox = createFox();
     let wolf = createWolf();
     let unicorn = createUnicorn();
+    let santa = createSantaSleigh();
 
     function resize() {
       const prevW = width || window.innerWidth;
@@ -833,6 +1088,9 @@ export default function MeadowCreaturesCanvas({
         if (unicorn.x >= -110 && unicorn.x <= prevW + 110) {
           unicorn.x *= rx;
         }
+        if (santa.x >= -200 && santa.x <= prevW + 200) {
+          santa.x *= rx;
+        }
         lambs[0].scale = scales.lambCalm;
         lambs[0].yFrac = isMob ? 0.576 : 0.625;
         lambs[1].scale = scales.lambPlayful;
@@ -843,6 +1101,8 @@ export default function MeadowCreaturesCanvas({
         wolf.yFrac = isMob ? 0.538 : 0.568;
         unicorn.scale = scales.unicorn;
         unicorn.baseYFrac = isMob ? 0.37 : 0.508;
+        santa.scale = scales.santa;
+        santa.baseYFrac = isMob ? 0.355 : 0.502;
       }
     }
 
@@ -1175,6 +1435,90 @@ export default function MeadowCreaturesCanvas({
       ctx.restore();
     }
 
+    function drawSantaSleigh(sl, alpha) {
+      if (alpha <= 0.02 || sl.state === "rest") return;
+      const x = sl.x;
+      const y = height * sl.baseYFrac + sl.yOffset;
+      const sc = sl.scale;
+      const stride = Math.sin(sl.stridePhase);
+
+      ctx.save();
+      // Warm moonlit silver-gold halo behind sleigh & reindeer team
+      const aura = ctx.createRadialGradient(x + sl.dir * 20 * sc, y - 6 * sc, 4, x + sl.dir * 20 * sc, y - 6 * sc, 118 * sc);
+      aura.addColorStop(0, `rgba(255, 224, 152, ${0.28 * alpha})`);
+      aura.addColorStop(0.55, `rgba(182, 206, 255, ${0.1 * alpha})`);
+      aura.addColorStop(1, "rgba(182, 206, 255, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(x + sl.dir * 20 * sc, y - 6 * sc, 118 * sc, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = alpha * 0.96;
+      ctx.translate(x, y);
+      ctx.scale(sl.dir * sc, sc);
+      ctx.rotate(sl.pitch);
+
+      // Helper to render one leaping reindeer with animated airborne gallop legs
+      function drawReindeer(rx, ry, phaseShift, tintDark) {
+        const legAng = Math.sin(sl.stridePhase + phaseShift) * 0.65;
+        ctx.save();
+        ctx.translate(rx, ry + Math.cos(sl.stridePhase + phaseShift) * -2.4);
+        ctx.rotate(-0.08 + Math.cos(sl.stridePhase + phaseShift) * 0.06);
+        if (tintDark) ctx.globalAlpha *= 0.82;
+
+        // Animated front & hind galloping deer legs
+        const deerLegs = [
+          [-14, 6, 0.45 + legAng * 0.55, "#6E3A19"],
+          [12, 4, -0.55 - legAng * 0.55, "#6E3A19"],
+          [-11, 7, 0.52 - legAng * 0.5, "#A66132"],
+          [15, 5, -0.45 + legAng * 0.5, "#A66132"]
+        ];
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        for (let i = 0; i < deerLegs.length; i++) {
+          const [lx, ly, ang, col] = deerLegs[i];
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(ang);
+          ctx.strokeStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(0, -1);
+          ctx.lineTo(0, 12);
+          ctx.stroke();
+          ctx.fillStyle = "#2A160C";
+          ctx.fillRect(-1.4, 11.5, 2.8, 2);
+          ctx.restore();
+        }
+
+        ctx.drawImage(santaSprites.deer, -54, -44, 112, 82);
+        ctx.restore();
+      }
+
+      // 1. Far wingman reindeer slightly ahead-up
+      drawReindeer(86, -15, 0.9, true);
+
+      // 2. Golden arched reins connecting Santa's hands (-12, -12 relative to sleigh at -52) to both reindeer
+      ctx.strokeStyle = "rgba(255, 224, 144, 0.82)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-18, -12);
+      ctx.quadraticCurveTo(32, 0, 96, -18);
+      ctx.moveTo(-18, -12);
+      ctx.quadraticCurveTo(26, 6, 76, -8);
+      ctx.stroke();
+
+      // 3. Lead Rudolph reindeer in front
+      drawReindeer(68, -4 + stride * 1.5, 0.0, false);
+
+      // 4. Crimson-gold sleigh + Santa + gift boxes behind reindeer
+      ctx.save();
+      ctx.translate(-52, 0);
+      ctx.drawImage(santaSprites.sleigh, -92, -62, 186, 116);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
     function frame(now) {
       rafId = requestAnimationFrame(frame);
       if (document.hidden || backgroundPausedRef?.current) {
@@ -1205,10 +1549,12 @@ export default function MeadowCreaturesCanvas({
       if (targetNight === 1 && prevNightTarget === 0) {
         fox.restTimer = Math.min(fox.restTimer, 600);
         wolf.restTimer = Math.min(wolf.restTimer, 650);
+        santa.restTimer = Math.min(santa.restTimer, 320);
       } else if (targetNight === 0 && prevNightTarget === 1) {
         lambs.forEach((lb, idx) => {
           lb.restTimer = Math.min(lb.restTimer, 450 + idx * 350);
         });
+        unicorn.restTimer = Math.min(unicorn.restTimer, 320);
       }
       prevNightTarget = targetNight;
 
@@ -1378,8 +1724,8 @@ export default function MeadowCreaturesCanvas({
         drawFox(fox, nightAlpha, now);
       }
 
-      // 3. Both Day & Night: Winged Flying Unicorn soaring across open sky + sparkling stardust trail
-      if (zoneAlpha > 0.02 && !reducedMotion) {
+      // 3. Daytime Flying Unicorn (softly crossfades away as night descends)
+      if (dayAlpha > 0.02 && !reducedMotion) {
         if (unicorn.state === "rest") {
           unicorn.restTimer -= dt;
           if (unicorn.restTimer <= 0) {
@@ -1415,7 +1761,72 @@ export default function MeadowCreaturesCanvas({
           }
         }
 
-        // Update & draw stardust trail behind unicorn
+        drawFlyingUnicorn(unicorn, dayAlpha, nightMorph, now);
+      } else if (dayAlpha > 0.02 && reducedMotion) {
+        unicorn.state = "fly";
+        unicorn.x = width * 0.78;
+        unicorn.dir = -1;
+        unicorn.yOffset = 0;
+        unicorn.pitch = -0.05;
+        drawFlyingUnicorn(unicorn, dayAlpha, nightMorph, now);
+      } else if (dayAlpha <= 0.02) {
+        unicorn.state = "rest";
+      }
+
+      // 4. Nighttime Flying Santa Claus in his Reindeer Sleigh across starry sky
+      if (nightAlpha > 0.02 && !reducedMotion) {
+        if (santa.state === "rest") {
+          santa.restTimer -= dt;
+          if (santa.restTimer <= 0) {
+            const nextLeft = Math.random() < 0.65 ? santa.dir !== 1 : true;
+            santa.dir = nextLeft ? 1 : -1;
+            santa.x = nextLeft ? -175 : width + 175;
+            santa.baseYFrac = width < 640 ? 0.355 : 0.502;
+            santa.flightPhase = Math.random() * Math.PI * 2;
+            santa.stridePhase = 0;
+            santa.emitAccum = 0;
+            santa.state = "fly";
+          }
+        } else {
+          const speed = (width < 640 ? 1.55 : 2.1) * step;
+          santa.x += santa.dir * speed;
+          santa.flightPhase += 0.024 * step;
+          santa.stridePhase += 0.16 * step;
+          const amp = width < 640 ? 18 : 22;
+          santa.yOffset = Math.sin(santa.flightPhase) * amp;
+          santa.pitch = Math.cos(santa.flightPhase) * (width < 640 ? 0.08 : 0.06);
+
+          santa.emitAccum += dt;
+          if (santa.emitAccum >= 50) {
+            santa.emitAccum = 0;
+            spawnStardust(
+              santa.x - santa.dir * 45 * santa.scale,
+              height * santa.baseYFrac + santa.yOffset + 12 * santa.scale,
+              santa.dir,
+              santa.scale * 1.15
+            );
+          }
+
+          if ((santa.dir === 1 && santa.x > width + 200) || (santa.dir === -1 && santa.x < -200)) {
+            santa.state = "rest";
+            santa.restTimer = 4200 + Math.random() * 3400;
+          }
+        }
+
+        drawSantaSleigh(santa, nightAlpha);
+      } else if (nightAlpha > 0.02 && reducedMotion) {
+        santa.state = "fly";
+        santa.x = width * 0.72;
+        santa.dir = -1;
+        santa.yOffset = 0;
+        santa.pitch = -0.04;
+        drawSantaSleigh(santa, nightAlpha);
+      } else if (nightAlpha <= 0.02) {
+        santa.state = "rest";
+      }
+
+      // Shared starlight & gold sparkle trail rendered cleanly for whichever sky flyer is active
+      if (zoneAlpha > 0.02 && !reducedMotion) {
         for (let i = 0; i < stardust.length; i++) {
           const p = stardust[i];
           if (!p.active) continue;
@@ -1434,15 +1845,6 @@ export default function MeadowCreaturesCanvas({
           ctx.drawImage(unicornSprites.sparkles[p.kind], p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
           ctx.restore();
         }
-
-        drawFlyingUnicorn(unicorn, zoneAlpha, nightMorph, now);
-      } else if (zoneAlpha > 0.02 && reducedMotion) {
-        unicorn.state = "fly";
-        unicorn.x = width * 0.78;
-        unicorn.dir = -1;
-        unicorn.yOffset = 0;
-        unicorn.pitch = -0.05;
-        drawFlyingUnicorn(unicorn, zoneAlpha, nightMorph, now);
       }
 
       canvas.dataset.mode = nightMorph > 0.5 ? "night" : "day";
@@ -1451,6 +1853,7 @@ export default function MeadowCreaturesCanvas({
       canvas.dataset.foxState = fox.state;
       canvas.dataset.wolfState = wolf.state;
       canvas.dataset.unicornState = unicorn.state;
+      canvas.dataset.santaState = santa.state;
     }
 
     rafId = requestAnimationFrame(frame);
