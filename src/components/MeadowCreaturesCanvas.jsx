@@ -1000,45 +1000,29 @@ export default function MeadowCreaturesCanvas({
       };
     }
 
-    function createUnicorn() {
+    function createSkyFlyer() {
       const w = width || window.innerWidth;
       const isMob = w < 640;
       const scales = computeCreatureScales(w);
       return {
-        x: -96,
-        baseYFrac: isMob ? 0.37 : 0.508, // Open airy sky below gift cards, above distant horizon flowers
+        x: Math.round(w * 0.14),
+        baseYFrac: isMob ? 0.365 : 0.505, // Open airy sky below gift cards, above distant horizon flowers
         yOffset: 0,
         pitch: 0,
         dir: 1,
-        scale: scales.unicorn,
-        state: "rest",
-        restTimer: 320, // Soars smoothly right into view shortly after reaching the garden
-        flightPhase: 0,
+        unicornScale: scales.unicorn,
+        santaScale: scales.santa,
+        state: "fly",
+        restTimer: 0,
+        flightPhase: 0.4,
         wingPhase: 0,
-        emitAccum: 0
-      };
-    }
-
-    function createSantaSleigh() {
-      const w = width || window.innerWidth;
-      const isMob = w < 640;
-      const scales = computeCreatureScales(w);
-      return {
-        x: -175,
-        baseYFrac: isMob ? 0.355 : 0.502,
-        yOffset: 0,
-        pitch: 0,
-        dir: 1,
-        scale: scales.santa,
-        state: "rest",
-        restTimer: 360,
-        flightPhase: 0,
         stridePhase: 0,
-        emitAccum: 0
+        emitAccum: 0,
+        morphFlash: 0
       };
     }
 
-    const stardust = Array.from({ length: 24 }, () => ({
+    const stardust = Array.from({ length: 36 }, () => ({
       active: false,
       x: 0,
       y: 0,
@@ -1053,8 +1037,7 @@ export default function MeadowCreaturesCanvas({
     let lambs = [];
     let fox = createFox();
     let wolf = createWolf();
-    let unicorn = createUnicorn();
-    let santa = createSantaSleigh();
+    let skyFlyer = createSkyFlyer();
 
     function resize() {
       const prevW = width || window.innerWidth;
@@ -1085,11 +1068,8 @@ export default function MeadowCreaturesCanvas({
           wolf.x *= rx;
           wolf.howlTargetX *= rx;
         }
-        if (unicorn.x >= -110 && unicorn.x <= prevW + 110) {
-          unicorn.x *= rx;
-        }
-        if (santa.x >= -200 && santa.x <= prevW + 200) {
-          santa.x *= rx;
+        if (skyFlyer.x >= -200 && skyFlyer.x <= prevW + 200) {
+          skyFlyer.x *= rx;
         }
         lambs[0].scale = scales.lambCalm;
         lambs[0].yFrac = isMob ? 0.768 : 0.655;
@@ -1099,10 +1079,9 @@ export default function MeadowCreaturesCanvas({
         fox.yFrac = isMob ? 0.818 : 0.682;
         wolf.scale = scales.wolf;
         wolf.yFrac = isMob ? 0.732 : 0.605;
-        unicorn.scale = scales.unicorn;
-        unicorn.baseYFrac = isMob ? 0.37 : 0.508;
-        santa.scale = scales.santa;
-        santa.baseYFrac = isMob ? 0.355 : 0.502;
+        skyFlyer.unicornScale = scales.unicorn;
+        skyFlyer.santaScale = scales.santa;
+        skyFlyer.baseYFrac = isMob ? 0.365 : 0.505;
       }
     }
 
@@ -1366,11 +1345,48 @@ export default function MeadowCreaturesCanvas({
       }
     }
 
-    function drawFlyingUnicorn(uni, alpha, nightFactor, now) {
+    function spawnTransformBurst(x, y, sc) {
+      let spawned = 0;
+      const total = 14;
+      for (let i = 0; i < stardust.length && spawned < total; i++) {
+        const p = stardust[i];
+        if (p.active) continue;
+        const ang = (spawned / total) * Math.PI * 2 + Math.random() * 0.35;
+        const spd = (1.15 + Math.random() * 1.35) * Math.max(0.7, sc);
+        p.active = true;
+        p.x = x + Math.cos(ang) * 14 * sc;
+        p.y = y + Math.sin(ang) * 10 * sc;
+        p.vx = Math.cos(ang) * spd;
+        p.vy = Math.sin(ang) * spd * 0.72;
+        p.life = 0;
+        p.maxLife = 540 + Math.random() * 280;
+        p.scale = (0.78 + Math.random() * 0.55) * Math.max(0.78, sc);
+        p.kind = spawned % 3;
+        spawned++;
+      }
+    }
+
+    function drawMorphMagicHalo(x, y, sc, intensity) {
+      if (intensity <= 0.02) return;
+      const r = 104 * sc * (0.85 + intensity * 0.38);
+      const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+      g.addColorStop(0, `rgba(255, 250, 224, ${0.72 * intensity})`);
+      g.addColorStop(0.32, `rgba(255, 218, 138, ${0.42 * intensity})`);
+      g.addColorStop(0.65, `rgba(204, 224, 255, ${0.18 * intensity})`);
+      g.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.save();
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFlyingUnicorn(uni, alpha, nightFactor, now, scOverride) {
       if (alpha <= 0.02 || uni.state === "rest") return;
       const x = uni.x;
       const y = height * uni.baseYFrac + uni.yOffset;
-      const sc = uni.scale;
+      const sc = scOverride ?? uni.unicornScale;
       const wingWave = Math.sin(uni.wingPhase);
 
       ctx.save();
@@ -1435,11 +1451,11 @@ export default function MeadowCreaturesCanvas({
       ctx.restore();
     }
 
-    function drawSantaSleigh(sl, alpha) {
+    function drawSantaSleigh(sl, alpha, scOverride) {
       if (alpha <= 0.02 || sl.state === "rest") return;
       const x = sl.x;
       const y = height * sl.baseYFrac + sl.yOffset;
-      const sc = sl.scale;
+      const sc = scOverride ?? sl.santaScale;
       const stride = Math.sin(sl.stridePhase);
 
       ctx.save();
@@ -1546,25 +1562,39 @@ export default function MeadowCreaturesCanvas({
 
       const zoneAlpha = Math.min(1, (progress - 0.34) * 4.5);
       const targetNight = themeModeRef?.current === "night" ? 1 : 0;
-      if (targetNight === 1 && prevNightTarget === 0) {
-        fox.restTimer = Math.min(fox.restTimer, 600);
-        wolf.restTimer = Math.min(wolf.restTimer, 650);
-        santa.restTimer = Math.min(santa.restTimer, 320);
-      } else if (targetNight === 0 && prevNightTarget === 1) {
-        lambs.forEach((lb, idx) => {
-          lb.restTimer = Math.min(lb.restTimer, 450 + idx * 350);
-        });
-        unicorn.restTimer = Math.min(unicorn.restTimer, 320);
+      if (targetNight !== prevNightTarget) {
+        if (targetNight === 1) {
+          fox.restTimer = Math.min(fox.restTimer, 600);
+          wolf.restTimer = Math.min(wolf.restTimer, 650);
+        } else {
+          lambs.forEach((lb, idx) => {
+            lb.restTimer = Math.min(lb.restTimer, 450 + idx * 350);
+          });
+        }
+        // In-place Unicorn <-> Santa Claus transformation right at its current sky coordinates
+        if (skyFlyer.state === "fly") {
+          if (skyFlyer.x > -140 && skyFlyer.x < width + 140) {
+            const curY = height * skyFlyer.baseYFrac + skyFlyer.yOffset;
+            const curSc = targetNight === 1 ? skyFlyer.santaScale : skyFlyer.unicornScale;
+            spawnTransformBurst(skyFlyer.x, curY, curSc);
+            skyFlyer.morphFlash = 1.0;
+          }
+        } else {
+          skyFlyer.restTimer = Math.min(skyFlyer.restTimer, 140);
+        }
       }
       prevNightTarget = targetNight;
 
-      nightMorph += (targetNight - nightMorph) * Math.min(1, 0.075 * step);
-      const dayAlpha = Math.max(0, 1 - nightMorph * 1.35) * zoneAlpha;
-      const nightAlpha = Math.min(1, Math.max(0, (nightMorph - 0.2) * 1.35)) * zoneAlpha;
+      nightMorph += (targetNight - nightMorph) * Math.min(1, 0.065 * step);
+      skyFlyer.morphFlash *= Math.pow(0.91, step);
+      const dayAlpha = Math.max(0, 1 - nightMorph * 1.18) * zoneAlpha;
+      const nightAlpha = Math.min(1, Math.max(0, (nightMorph - 0.12) * 1.18)) * zoneAlpha;
+      const animalDayAlpha = Math.max(0, 1 - nightMorph * 1.35) * zoneAlpha;
+      const animalNightAlpha = Math.min(1, Math.max(0, (nightMorph - 0.2) * 1.35)) * zoneAlpha;
 
       // 1. Daytime Slim Baby Lambs (Lamb 0 calmly grazing; Lamb 1 playfully bounding & hopping!)
       let activeLambs = 0;
-      if (dayAlpha > 0.02 && !reducedMotion) {
+      if (animalDayAlpha > 0.02 && !reducedMotion) {
         for (let i = 0; i < lambs.length; i++) {
           const lb = lambs[i];
           if (lb.restTimer > 0) {
@@ -1626,15 +1656,15 @@ export default function MeadowCreaturesCanvas({
             lb.restTimer = 2200 + Math.random() * 3400;
           }
 
-          drawLamb(lb, dayAlpha, now);
+          drawLamb(lb, animalDayAlpha, now);
         }
-      } else if (dayAlpha > 0.02 && reducedMotion) {
+      } else if (animalDayAlpha > 0.02 && reducedMotion) {
         activeLambs = 2;
-        lambs.forEach((lb) => drawLamb(lb, dayAlpha, now));
+        lambs.forEach((lb) => drawLamb(lb, animalDayAlpha, now));
       }
 
       // 2. Night Wildlife: Distant Silhouette Howling Wolf + Midground Trotting Fox
-      if (nightAlpha > 0.02 && !reducedMotion) {
+      if (animalNightAlpha > 0.02 && !reducedMotion) {
         // Distant Wolf ("çok uzakta sadece gölge gibi gelip ara ara uluma hareketi")
         if (wolf.state === "rest") {
           wolf.restTimer -= dt;
@@ -1679,7 +1709,7 @@ export default function MeadowCreaturesCanvas({
           }
         }
 
-        drawDistantWolf(wolf, nightAlpha, now);
+        drawDistantWolf(wolf, animalNightAlpha, now);
 
         // Closer Trotting Copper Fox
         if (fox.state === "rest") {
@@ -1721,108 +1751,86 @@ export default function MeadowCreaturesCanvas({
           }
         }
 
-        drawFox(fox, nightAlpha, now);
+        drawFox(fox, animalNightAlpha, now);
       }
 
-      // 3. Daytime Flying Unicorn (softly crossfades away as night descends)
-      if (dayAlpha > 0.02 && !reducedMotion) {
-        if (unicorn.state === "rest") {
-          unicorn.restTimer -= dt;
-          if (unicorn.restTimer <= 0) {
-            const fromLeft = unicorn.dir === -1 ? true : unicorn.x < width * 0.5 ? false : true;
-            const nextLeft = Math.random() < 0.5 ? fromLeft : !fromLeft;
-            unicorn.dir = nextLeft ? 1 : -1;
-            unicorn.x = nextLeft ? -96 : width + 96;
-            unicorn.baseYFrac = width < 640 ? 0.37 : 0.508;
-            unicorn.flightPhase = Math.random() * Math.PI * 2;
-            unicorn.wingPhase = 0;
-            unicorn.emitAccum = 0;
-            unicorn.state = "fly";
+      // 3. Unified In-Place Morphing Sky Traveler: Winged Unicorn (Day) <-> Santa Claus Sleigh (Night)
+      if (zoneAlpha > 0.02) {
+        if (!reducedMotion) {
+          if (skyFlyer.state === "rest") {
+            skyFlyer.restTimer -= dt;
+            if (skyFlyer.restTimer <= 0) {
+              const nextLeft = skyFlyer.dir === -1 ? true : Math.random() < 0.5;
+              skyFlyer.dir = nextLeft ? 1 : -1;
+              skyFlyer.x = nextLeft ? -135 : width + 135;
+              skyFlyer.baseYFrac = width < 640 ? 0.365 : 0.505;
+              skyFlyer.flightPhase = Math.random() * Math.PI * 2;
+              skyFlyer.wingPhase = 0;
+              skyFlyer.stridePhase = 0;
+              skyFlyer.emitAccum = 0;
+              skyFlyer.state = "fly";
+            }
+          } else {
+            const baseSpd = nightMorph > 0.5
+              ? (width < 640 ? 1.38 : 1.78)
+              : (width < 640 ? 1.28 : 1.62);
+            skyFlyer.x += skyFlyer.dir * baseSpd * step;
+            skyFlyer.flightPhase += 0.025 * step;
+            skyFlyer.wingPhase += 0.14 * step;
+            skyFlyer.stridePhase += 0.16 * step;
+            const amp = width < 640 ? 18 : 22;
+            const wingLift = Math.sin(skyFlyer.wingPhase - 0.6) * 2.0 * (1 - nightMorph);
+            skyFlyer.yOffset = Math.sin(skyFlyer.flightPhase) * amp - wingLift;
+            skyFlyer.pitch = Math.cos(skyFlyer.flightPhase) * (width < 640 ? 0.095 : 0.072);
+
+            const activeScale =
+              skyFlyer.unicornScale * (1 - nightMorph) + skyFlyer.santaScale * nightMorph;
+            skyFlyer.emitAccum += dt;
+            if (skyFlyer.emitAccum >= 52) {
+              skyFlyer.emitAccum = 0;
+              spawnStardust(
+                skyFlyer.x - skyFlyer.dir * (36 * nightMorph) * activeScale,
+                height * skyFlyer.baseYFrac + skyFlyer.yOffset + 8 * nightMorph * activeScale,
+                skyFlyer.dir,
+                activeScale
+              );
+            }
+
+            if ((skyFlyer.dir === 1 && skyFlyer.x > width + 195) || (skyFlyer.dir === -1 && skyFlyer.x < -195)) {
+              skyFlyer.state = "rest";
+              skyFlyer.restTimer = 650 + Math.random() * 650;
+            }
           }
         } else {
-          const speed = (width < 640 ? 1.48 : 1.95) * step;
-          unicorn.x += unicorn.dir * speed;
-          unicorn.flightPhase += 0.028 * step;
-          unicorn.wingPhase += 0.14 * step;
-          const amp = width < 640 ? 20 : 24;
-          const wingLift = Math.sin(unicorn.wingPhase - 0.6) * 2.2;
-          unicorn.yOffset = Math.sin(unicorn.flightPhase) * amp - wingLift;
-          unicorn.pitch = Math.cos(unicorn.flightPhase) * (width < 640 ? 0.11 : 0.085);
-
-          unicorn.emitAccum += dt;
-          if (unicorn.emitAccum >= 55) {
-            unicorn.emitAccum = 0;
-            spawnStardust(unicorn.x, height * unicorn.baseYFrac + unicorn.yOffset, unicorn.dir, unicorn.scale);
-          }
-
-          if ((unicorn.dir === 1 && unicorn.x > width + 112) || (unicorn.dir === -1 && unicorn.x < -112)) {
-            unicorn.state = "rest";
-            unicorn.restTimer = 4200 + Math.random() * 3200;
-          }
+          skyFlyer.state = "fly";
+          skyFlyer.x = width * 0.72;
+          skyFlyer.dir = -1;
+          skyFlyer.yOffset = 0;
+          skyFlyer.pitch = -0.045;
         }
 
-        drawFlyingUnicorn(unicorn, dayAlpha, nightMorph, now);
-      } else if (dayAlpha > 0.02 && reducedMotion) {
-        unicorn.state = "fly";
-        unicorn.x = width * 0.78;
-        unicorn.dir = -1;
-        unicorn.yOffset = 0;
-        unicorn.pitch = -0.05;
-        drawFlyingUnicorn(unicorn, dayAlpha, nightMorph, now);
-      } else if (dayAlpha <= 0.02) {
-        unicorn.state = "rest";
-      }
+        if (skyFlyer.state === "fly") {
+          const curY = height * skyFlyer.baseYFrac + skyFlyer.yOffset;
+          const morphWave = Math.sin(nightMorph * Math.PI);
+          const haloStrength = Math.max(morphWave * 0.9, skyFlyer.morphFlash) * zoneAlpha;
+          const uniScale = skyFlyer.unicornScale * (1 + nightMorph * 0.16);
+          const santaScale = skyFlyer.santaScale * (0.86 + 0.14 * Math.min(1, nightMorph * 1.15));
 
-      // 4. Nighttime Flying Santa Claus in his Reindeer Sleigh across starry sky
-      if (nightAlpha > 0.02 && !reducedMotion) {
-        if (santa.state === "rest") {
-          santa.restTimer -= dt;
-          if (santa.restTimer <= 0) {
-            const nextLeft = Math.random() < 0.65 ? santa.dir !== 1 : true;
-            santa.dir = nextLeft ? 1 : -1;
-            santa.x = nextLeft ? -175 : width + 175;
-            santa.baseYFrac = width < 640 ? 0.355 : 0.502;
-            santa.flightPhase = Math.random() * Math.PI * 2;
-            santa.stridePhase = 0;
-            santa.emitAccum = 0;
-            santa.state = "fly";
+          if (dayAlpha > 0.02) {
+            drawFlyingUnicorn(skyFlyer, dayAlpha, nightMorph, now, uniScale);
           }
-        } else {
-          const speed = (width < 640 ? 1.55 : 2.1) * step;
-          santa.x += santa.dir * speed;
-          santa.flightPhase += 0.024 * step;
-          santa.stridePhase += 0.16 * step;
-          const amp = width < 640 ? 18 : 22;
-          santa.yOffset = Math.sin(santa.flightPhase) * amp;
-          santa.pitch = Math.cos(santa.flightPhase) * (width < 640 ? 0.08 : 0.06);
-
-          santa.emitAccum += dt;
-          if (santa.emitAccum >= 50) {
-            santa.emitAccum = 0;
-            spawnStardust(
-              santa.x - santa.dir * 45 * santa.scale,
-              height * santa.baseYFrac + santa.yOffset + 12 * santa.scale,
-              santa.dir,
-              santa.scale * 1.15
+          if (haloStrength > 0.03) {
+            drawMorphMagicHalo(
+              skyFlyer.x,
+              curY,
+              (skyFlyer.unicornScale + skyFlyer.santaScale) * 0.5,
+              haloStrength
             );
           }
-
-          if ((santa.dir === 1 && santa.x > width + 200) || (santa.dir === -1 && santa.x < -200)) {
-            santa.state = "rest";
-            santa.restTimer = 4200 + Math.random() * 3400;
+          if (nightAlpha > 0.02) {
+            drawSantaSleigh(skyFlyer, nightAlpha, santaScale);
           }
         }
-
-        drawSantaSleigh(santa, nightAlpha);
-      } else if (nightAlpha > 0.02 && reducedMotion) {
-        santa.state = "fly";
-        santa.x = width * 0.72;
-        santa.dir = -1;
-        santa.yOffset = 0;
-        santa.pitch = -0.04;
-        drawSantaSleigh(santa, nightAlpha);
-      } else if (nightAlpha <= 0.02) {
-        santa.state = "rest";
       }
 
       // Shared starlight & gold sparkle trail rendered cleanly for whichever sky flyer is active
@@ -1852,8 +1860,11 @@ export default function MeadowCreaturesCanvas({
       canvas.dataset.lamb1State = lambs[1]?.state || "";
       canvas.dataset.foxState = fox.state;
       canvas.dataset.wolfState = wolf.state;
-      canvas.dataset.unicornState = unicorn.state;
-      canvas.dataset.santaState = santa.state;
+      canvas.dataset.unicornState = nightMorph < 0.85 ? skyFlyer.state : "rest";
+      canvas.dataset.santaState = nightMorph > 0.15 ? skyFlyer.state : "rest";
+      canvas.dataset.skyX = String(Math.round(skyFlyer.x));
+      canvas.dataset.skyDir = String(skyFlyer.dir);
+      canvas.dataset.skyMorph = nightMorph.toFixed(2);
     }
 
     rafId = requestAnimationFrame(frame);
