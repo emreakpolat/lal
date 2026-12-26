@@ -60,8 +60,7 @@ export async function logVisitToSheet() {
         language: device.language,
         timezone: device.timezone,
         userAgent: device.userAgent
-      }),
-      keepalive: true
+      })
     });
   } catch {
     // Silent fail so network restrictions never impact UX
@@ -107,8 +106,7 @@ export async function claimGlobalGiftBox(boxId, boxMeta = null) {
       model: device.model,
       screen: device.screen,
       browser: device.browser
-    }),
-    keepalive: true
+    })
   });
   if (!res.ok) throw new Error(`Status ${res.status}`);
   return await res.json();
