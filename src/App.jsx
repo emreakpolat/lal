@@ -7,10 +7,10 @@ import ButterflyCanvas from "./components/ButterflyCanvas";
 import ConfettiCanvas from "./components/ConfettiCanvas";
 import HolidayFinaleOverlay from "./components/HolidayFinaleOverlay";
 import {
-  COOLDOWN_MS,
-  ENABLE_COOLDOWN,
   GIFT_BOXES,
   NEW_YEAR_STORAGE_KEY,
+  claimGlobalGiftBox,
+  fetchGlobalGiftState,
   notifyGiftSelection,
   readEventState
 } from "./components/NewYearGifts";
@@ -30,6 +30,8 @@ export default function App() {
   const [eventState, setEventState] = useState(() => readEventState());
   const eventStateRef = useRef(eventState);
   eventStateRef.current = eventState;
+  const claimingRef = useRef(false);
+  const localClaimThisSessionRef = useRef(false);
   const [confettiBurst, setConfettiBurst] = useState(null);
   const [finaleGift, setFinaleGift] = useState(null);
   const [isCurtainOpaque, setIsCurtainOpaque] = useState(false);
@@ -59,7 +61,36 @@ export default function App() {
     document.addEventListener("mouseleave", handleLeave);
     window.addEventListener("storage", handleStorage);
 
+    let active = true;
+    fetchGlobalGiftState()
+      .then((remote) => {
+        if (!active) return;
+        if (remote.locked && remote.boxId) {
+          const synced = { openedIds: [remote.boxId], lastOpenedAt: Date.now() };
+          eventStateRef.current = synced;
+          try {
+            window.localStorage.setItem(NEW_YEAR_STORAGE_KEY, JSON.stringify(synced));
+          } catch {
+            // Ignore storage errors
+          }
+          setEventState(synced);
+        } else if (!localClaimThisSessionRef.current && !claimingRef.current) {
+          const cleared = { openedIds: [], lastOpenedAt: null };
+          eventStateRef.current = cleared;
+          try {
+            window.localStorage.removeItem(NEW_YEAR_STORAGE_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+          setEventState(cleared);
+        }
+      })
+      .catch(() => {
+        // Keep cached state if remote sync temporarily unreachable
+      });
+
     return () => {
+      active = false;
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("mouseleave", handleLeave);
       window.removeEventListener("storage", handleStorage);
@@ -154,34 +185,8 @@ export default function App() {
     });
   }, [cancelAutoScroll]);
 
-  const handleOpenBox = useCallback((boxId, origin) => {
-    const prev = eventStateRef.current;
+  const launchBoxFinale = useCallback((selectedBox, origin) => {
     const now = Date.now();
-    const alreadyOpened = prev.openedIds.includes(boxId);
-    const cooldownLeft =
-      ENABLE_COOLDOWN && prev.lastOpenedAt ? Math.max(0, prev.lastOpenedAt + COOLDOWN_MS - now) : 0;
-
-    // Allow re-viewing an already opened gift box; block any OTHER box during the 24-hour cooldown
-    if (!alreadyOpened && cooldownLeft > 0) return;
-
-    const selectedBox = GIFT_BOXES.find((b) => b.id === boxId);
-    if (!selectedBox) return;
-
-    if (!alreadyOpened) {
-      const nextState = {
-        openedIds: [...prev.openedIds, boxId],
-        lastOpenedAt: now
-      };
-      eventStateRef.current = nextState;
-      try {
-        window.localStorage.setItem(NEW_YEAR_STORAGE_KEY, JSON.stringify(nextState));
-      } catch {
-        // Ignore quota errors
-      }
-      setEventState(nextState);
-      notifyGiftSelection(selectedBox, now);
-    }
-
     setFinaleGift(null);
     backgroundPausedRef.current = false;
     setIsCurtainOpaque(false);
@@ -190,7 +195,7 @@ export default function App() {
 
     setConfettiBurst({
       id: now + Math.random(),
-      boxId,
+      boxId: selectedBox.id,
       x: origin?.x,
       y: origin?.y
     });
@@ -203,6 +208,69 @@ export default function App() {
       setIsCurtainOpaque(true);
     }, 3320);
   }, []);
+
+  const handleOpenBox = useCallback(
+    async (boxId, origin) => {
+      const prev = eventStateRef.current;
+      const selectedBox = GIFT_BOXES.find((b) => b.id === boxId);
+      if (!selectedBox) return { status: "error" };
+
+      const alreadyOpened = prev.openedIds.includes(boxId);
+      if (alreadyOpened) {
+        launchBoxFinale(selectedBox, origin);
+        return { status: "reopened" };
+      }
+
+      if (prev.openedIds.length > 0) {
+        return { status: "already_claimed", claimedBoxId: prev.openedIds[0] };
+      }
+
+      if (claimingRef.current) {
+        return { status: "busy" };
+      }
+      claimingRef.current = true;
+      localClaimThisSessionRef.current = true;
+
+      try {
+        const res = await claimGlobalGiftBox(boxId);
+        const now = Date.now();
+
+        if (res?.ok) {
+          const nextState = { openedIds: [boxId], lastOpenedAt: now };
+          eventStateRef.current = nextState;
+          try {
+            window.localStorage.setItem(NEW_YEAR_STORAGE_KEY, JSON.stringify(nextState));
+          } catch {
+            // Ignore quota errors
+          }
+          setEventState(nextState);
+          notifyGiftSelection(selectedBox, now);
+          launchBoxFinale(selectedBox, origin);
+          return { status: "opened" };
+        }
+
+        const existingId = Number(res?.boxId || 0);
+        if (res?.alreadyClaimed && [1, 2, 3].includes(existingId)) {
+          const synced = { openedIds: [existingId], lastOpenedAt: now };
+          eventStateRef.current = synced;
+          try {
+            window.localStorage.setItem(NEW_YEAR_STORAGE_KEY, JSON.stringify(synced));
+          } catch {
+            // Ignore quota errors
+          }
+          setEventState(synced);
+          return { status: "already_claimed", claimedBoxId: existingId };
+        }
+
+        return { status: "error" };
+      } catch {
+        return { status: "error" };
+      } finally {
+        claimingRef.current = false;
+      }
+    },
+    [launchBoxFinale]
+  );
 
   const handleCloseFinale = useCallback(() => {
     if (finaleTimerRef.current) window.clearTimeout(finaleTimerRef.current);

@@ -1,10 +1,45 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-export const NEW_YEAR_STORAGE_KEY = "hilal_nye_gifts_v2";
-export const ENABLE_COOLDOWN = true;
-export const COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 saat
+export const NEW_YEAR_STORAGE_KEY = "hilal_nye_gifts_v3";
+export const APPS_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbxTjEYRglEjif6uTCwtbk6q7Th1K2lT7csZL2ejn7vBzz1i4rad9DlOns8XQxF5Iao0uA/exec";
 export const WEB3FORMS_ACCESS_KEY = "c4feaa99-9777-4b8d-8d49-d0a99ec3fce6";
 export const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
+/**
+ * Reads the global single-person gift lock state from Google Apps Script / Sheets.
+ * Falls back cleanly on network errors without wiping local cache.
+ */
+export async function fetchGlobalGiftState() {
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method: "GET",
+    cache: "no-store"
+  });
+  if (!res.ok) throw new Error(`Status ${res.status}`);
+  const data = await res.json();
+  const boxId = Number(data?.boxId || 0);
+  if (data?.locked && [1, 2, 3].includes(boxId)) {
+    return { locked: true, boxId };
+  }
+  return { locked: false, boxId: null };
+}
+
+/**
+ * Atomically claims the single gift selection on the Google Sheet backend.
+ * Uses text/plain CORS simple request to avoid Google Apps Script preflight issues.
+ */
+export async function claimGlobalGiftBox(boxId) {
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify({ boxId }),
+    keepalive: true
+  });
+  if (!res.ok) throw new Error(`Status ${res.status}`);
+  return await res.json();
+}
 
 /**
  * Quietly notifies the site owner via Web3Forms when a gift box is newly selected.
@@ -102,36 +137,6 @@ export const GIFT_BOXES = [
   }
 ];
 
-export function formatRemaining(ms) {
-  const safe = Math.max(0, Math.floor(ms / 1000));
-  if (safe > 86400) {
-    const days = Math.floor(safe / 86400);
-    const hrs = Math.floor((safe % 86400) / 3600);
-    return `${days}g ${hrs}sa`;
-  }
-  const hrs = String(Math.floor(safe / 3600)).padStart(2, "0");
-  const mins = String(Math.floor((safe % 3600) / 60)).padStart(2, "0");
-  const secs = String(safe % 60).padStart(2, "0");
-  return `${hrs}:${mins}:${secs}`;
-}
-
-export function formatVerboseRemaining(ms) {
-  const safe = Math.max(1, Math.ceil(ms / 1000));
-  if (safe > 86400) {
-    const days = Math.floor(safe / 86400);
-    const hrs = Math.floor((safe % 86400) / 3600);
-    const mins = Math.floor((safe % 3600) / 60);
-    return `${days} gün ${hrs} saat ${mins} dakika`;
-  }
-  const hrs = Math.floor(safe / 3600);
-  const mins = Math.floor((safe % 3600) / 60);
-  if (hrs >= 1) {
-    return `${hrs} saat ${mins} dakika`;
-  }
-  const secs = safe % 60;
-  return mins >= 1 ? `${mins} dakika ${secs} saniye` : `${secs} saniye`;
-}
-
 export function readEventState() {
   try {
     const raw = window.localStorage.getItem(NEW_YEAR_STORAGE_KEY);
@@ -145,16 +150,15 @@ export function readEventState() {
         )
       : [];
     const now = Date.now();
-    let lastOpenedAt =
+    const lastOpenedAt =
       typeof parsed?.lastOpenedAt === "number" &&
       Number.isFinite(parsed.lastOpenedAt) &&
       parsed.lastOpenedAt > 0
         ? Math.min(parsed.lastOpenedAt, now)
+        : validIds.length > 0
+        ? now
         : null;
-    if (ENABLE_COOLDOWN && validIds.length > 0 && lastOpenedAt === null) {
-      lastOpenedAt = now;
-    }
-    return { openedIds: validIds, lastOpenedAt };
+    return { openedIds: validIds.slice(0, 1), lastOpenedAt };
   } catch {
     return { openedIds: [], lastOpenedAt: null };
   }
@@ -638,53 +642,43 @@ export function GiftMiniatureSVG({ boxId }) {
 }
 
 /**
- * 24-hour cooldown New Year Gift Box Showcase floating cleanly over the Sunrise Flower Meadow sky.
- * Selecting one box locks the remaining boxes for 24 hours while allowing re-viewing the chosen prize.
+ * Global single-selection New Year Gift Box Showcase backed by Google Sheets + Apps Script.
+ * Once any box is chosen, all remaining boxes lock globally across browsers, devices, and incognito windows.
  */
 export default function NewYearGifts({ eventState, onOpenBox, backgroundPausedRef }) {
   const [shakingId, setShakingId] = useState(null);
   const [justOpenedId, setJustOpenedId] = useState(null);
+  const [claimingBoxId, setClaimingBoxId] = useState(null);
   const [noticeText, setNoticeText] = useState("");
-  const [localNowMs, setLocalNowMs] = useState(() => Date.now());
 
   const gridRef = useRef(null);
   const cardRefs = useRef([]);
 
-  const { openedIds, lastOpenedAt } = eventState;
-
-  useEffect(() => {
-    setLocalNowMs(Date.now());
-    if (!ENABLE_COOLDOWN || !lastOpenedAt) return undefined;
-    const endAt = lastOpenedAt + COOLDOWN_MS;
-    if (endAt <= Date.now()) return undefined;
-    const id = window.setInterval(() => {
-      const now = Date.now();
-      setLocalNowMs(now);
-      if (now >= endAt) window.clearInterval(id);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [lastOpenedAt]);
-
-  const remainingMs = useMemo(() => {
-    if (!ENABLE_COOLDOWN || !lastOpenedAt) return 0;
-    return Math.max(0, lastOpenedAt + COOLDOWN_MS - localNowMs);
-  }, [lastOpenedAt, localNowMs]);
+  const { openedIds } = eventState;
+  const chosenBox = openedIds.length > 0 ? GIFT_BOXES.find((b) => b.id === openedIds[0]) : null;
+  const hasGlobalLock = Boolean(chosenBox);
 
   useEffect(() => {
     if (!noticeText) return;
-    const t = window.setTimeout(() => setNoticeText(""), 3600);
+    const t = window.setTimeout(() => setNoticeText(""), 4200);
     return () => window.clearTimeout(t);
   }, [noticeText]);
 
-  function handleCardClick(box, e) {
+  function triggerShake(boxId, message) {
+    setShakingId(boxId);
+    setNoticeText(message);
+    window.setTimeout(() => setShakingId(null), 460);
+  }
+
+  async function handleCardClick(box, e) {
+    if (claimingBoxId !== null) return;
     const alreadyOpened = openedIds.includes(box.id);
 
-    if (!alreadyOpened && remainingMs > 0) {
-      setShakingId(box.id);
-      setNoticeText(
-        `Diğer kutuyu açabilmek için ${formatVerboseRemaining(remainingMs)} beklemelisiniz.`
+    if (!alreadyOpened && hasGlobalLock && chosenBox) {
+      triggerShake(
+        box.id,
+        `Tek hakkınızı ${chosenBox.name} için kullandınız; yalnızca seçtiğiniz hediyeyi yeniden görebilirsiniz.`
       );
-      window.setTimeout(() => setShakingId(null), 460);
       return;
     }
 
@@ -693,17 +687,40 @@ export default function NewYearGifts({ eventState, onOpenBox, backgroundPausedRe
       ? { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.4 }
       : undefined;
 
-    onOpenBox(box.id, origin);
     if (!alreadyOpened) {
-      setJustOpenedId(box.id);
-      window.setTimeout(() => setJustOpenedId(null), 1150);
+      setClaimingBoxId(box.id);
     }
-    setNoticeText("");
+
+    try {
+      const result = await onOpenBox(box.id, origin);
+      if (result?.status === "opened") {
+        setJustOpenedId(box.id);
+        setNoticeText("");
+        window.setTimeout(() => setJustOpenedId(null), 1150);
+      } else if (result?.status === "reopened") {
+        setNoticeText("");
+      } else if (result?.status === "already_claimed") {
+        const claimed = GIFT_BOXES.find((b) => b.id === result.claimedBoxId) || chosenBox;
+        triggerShake(
+          box.id,
+          claimed
+            ? `Tek hakkınız daha önce ${claimed.name} için kullanılmış; yalnızca o kutuyu açabilirsiniz.`
+            : "Hediye seçim hakkı daha önce kullanılmış."
+        );
+      } else if (result?.status === "error") {
+        triggerShake(
+          box.id,
+          "Bağlantı kurulamadı; seçiminizi kaydetmek için internetinizi kontrol edip tekrar deneyin."
+        );
+      }
+    } finally {
+      setClaimingBoxId(null);
+    }
   }
 
   const cardStates = GIFT_BOXES.map((box) => {
     const opened = openedIds.includes(box.id);
-    return { opened, locked: !opened && remainingMs > 0 };
+    return { opened, locked: !opened && hasGlobalLock };
   });
 
   return (
@@ -729,7 +746,8 @@ export default function NewYearGifts({ eventState, onOpenBox, backgroundPausedRe
 
         {GIFT_BOXES.map((box, idx) => {
           const isOpened = openedIds.includes(box.id);
-          const isLocked = !isOpened && remainingMs > 0;
+          const isLocked = !isOpened && hasGlobalLock;
+          const isClaiming = claimingBoxId === box.id;
 
           return (
             <button
@@ -742,6 +760,7 @@ export default function NewYearGifts({ eventState, onOpenBox, backgroundPausedRe
               data-opened={isOpened ? "true" : "false"}
               data-locked={isLocked ? "true" : "false"}
               aria-disabled={isLocked ? "true" : "false"}
+              aria-busy={isClaiming ? "true" : "false"}
               onClick={(e) => handleCardClick(box, e)}
               className={`group relative z-10 text-left rounded-2xl sm:rounded-3xl p-2 sm:p-4 md:p-5 transition-transform transition-colors duration-300 border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F6D28B] ${
                 shakingId === box.id ? "gift-shake" : ""
@@ -750,6 +769,8 @@ export default function NewYearGifts({ eventState, onOpenBox, backgroundPausedRe
                   ? "bg-[#160C13]/85 border-[#F6D28B]/50 hover:border-[#F6D28B]/80 cursor-pointer"
                   : isLocked
                   ? "bg-[#140B12]/80 border-white/25 cursor-not-allowed opacity-85"
+                  : isClaiming
+                  ? "bg-[#1E0F19]/90 border-[#F6D28B]/85 cursor-wait"
                   : "bg-[#160B13]/75 border-[#F6D28B]/45 hover:border-[#F6D28B]/80 hover:-translate-y-1 hover:bg-[#1E0F19]/85 cursor-pointer shadow-[0_14px_32px_rgba(14,5,12,0.4)]"
               }`}
             >
@@ -779,9 +800,13 @@ export default function NewYearGifts({ eventState, onOpenBox, backgroundPausedRe
                     Açıldı
                   </span>
                 ) : isLocked ? (
-                  <span className="inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[11px] font-mono bg-black/50 text-[#EAE0D5]/90 border border-white/15 truncate">
+                  <span className="inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[11px] font-medium bg-black/50 text-[#EAE0D5]/90 border border-white/15 truncate">
                     <span aria-hidden="true">🔒</span>
-                    <span>{formatRemaining(remainingMs)}</span>
+                    <span>Kilitli</span>
+                  </span>
+                ) : isClaiming ? (
+                  <span className="px-1.5 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[11px] font-medium bg-[#F6D28B]/25 text-[#FFE8B6] border border-[#F6D28B]/45 animate-pulse">
+                    Açılıyor...
                   </span>
                 ) : (
                   <span className="px-1.5 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[11px] font-medium bg-[#A8162F]/70 text-[#FFF2E2] border border-[#F6D28B]/40 group-hover:bg-[#C91C39]">
@@ -803,7 +828,7 @@ export default function NewYearGifts({ eventState, onOpenBox, backgroundPausedRe
                   {isOpened
                     ? "Hediyeni yeniden gör"
                     : isLocked
-                    ? "24 saat bekleme aktif"
+                    ? "Tek hakkınız kullanıldı"
                     : box.subtitle}
                 </p>
               </div>
@@ -812,7 +837,7 @@ export default function NewYearGifts({ eventState, onOpenBox, backgroundPausedRe
         })}
       </div>
 
-      {/* Cooldown Reminder Toast */}
+      {/* Global Lock Reminder Toast */}
       {noticeText && (
         <div
           role="status"
