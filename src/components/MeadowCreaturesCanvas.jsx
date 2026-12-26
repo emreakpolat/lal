@@ -945,7 +945,7 @@ export default function MeadowCreaturesCanvas({
         idx,
         isHopper,
         x: startInside ? w * (idx === 0 ? 0.25 : 0.72) : fromLeft ? -56 : w + 56,
-        yFrac: isMob ? (idx === 0 ? 0.768 : 0.79) : idx === 0 ? 0.655 : 0.68,
+        yFrac: isMob ? (idx === 0 ? 0.745 : 0.772) : idx === 0 ? 0.635 : 0.665,
         dir,
         scale: idx === 0 ? scales.lambCalm : scales.lambPlayful,
         state: startInside ? (isHopper ? "hop" : "graze") : "walk",
@@ -966,7 +966,7 @@ export default function MeadowCreaturesCanvas({
       const fromLeft = Math.random() < 0.5;
       return {
         x: fromLeft ? -86 : w + 86,
-        yFrac: w < 640 ? 0.818 : 0.682,
+        yFrac: w < 640 ? 0.808 : 0.682,
         dir: fromLeft ? 1 : -1,
         scale: scales.fox,
         state: "rest",
@@ -986,7 +986,7 @@ export default function MeadowCreaturesCanvas({
       const fromLeft = Math.random() < 0.5;
       return {
         x: fromLeft ? -72 : w + 72,
-        yFrac: w < 640 ? 0.732 : 0.605, // High on the far misty horizon ridge
+        yFrac: w < 640 ? 0.68 : 0.568, // High on the far misty horizon ridge
         dir: fromLeft ? 1 : -1,
         scale: scales.wolf,
         state: "rest",
@@ -1006,7 +1006,7 @@ export default function MeadowCreaturesCanvas({
       const scales = computeCreatureScales(w);
       return {
         x: Math.round(w * 0.14),
-        baseYFrac: isMob ? 0.365 : 0.505, // Open airy sky below gift cards, above distant horizon flowers
+        baseYFrac: isMob ? 0.365 : 0.485, // Open airy sky below gift cards, above distant horizon flowers
         yOffset: 0,
         pitch: 0,
         dir: 1,
@@ -1072,16 +1072,16 @@ export default function MeadowCreaturesCanvas({
           skyFlyer.x *= rx;
         }
         lambs[0].scale = scales.lambCalm;
-        lambs[0].yFrac = isMob ? 0.768 : 0.655;
+        lambs[0].yFrac = isMob ? 0.745 : 0.635;
         lambs[1].scale = scales.lambPlayful;
-        lambs[1].yFrac = isMob ? 0.79 : 0.68;
+        lambs[1].yFrac = isMob ? 0.772 : 0.665;
         fox.scale = scales.fox;
-        fox.yFrac = isMob ? 0.818 : 0.682;
+        fox.yFrac = isMob ? 0.808 : 0.682;
         wolf.scale = scales.wolf;
-        wolf.yFrac = isMob ? 0.732 : 0.605;
+        wolf.yFrac = isMob ? 0.68 : 0.568;
         skyFlyer.unicornScale = scales.unicorn;
         skyFlyer.santaScale = scales.santa;
-        skyFlyer.baseYFrac = isMob ? 0.365 : 0.505;
+        skyFlyer.baseYFrac = isMob ? 0.365 : 0.485;
       }
     }
 
@@ -1672,7 +1672,7 @@ export default function MeadowCreaturesCanvas({
             const fromLeft = Math.random() < 0.5;
             wolf.dir = fromLeft ? 1 : -1;
             wolf.x = fromLeft ? -72 : width + 72;
-            wolf.yFrac = width < 640 ? 0.732 : 0.605;
+            wolf.yFrac = width < 640 ? 0.68 : 0.568;
             wolf.state = "prowl";
             wolf.howledThisPass = false;
             wolf.howlTargetX =
@@ -1718,7 +1718,7 @@ export default function MeadowCreaturesCanvas({
             const fromLeft = Math.random() < 0.5;
             fox.dir = fromLeft ? 1 : -1;
             fox.x = fromLeft ? -86 : width + 86;
-            fox.yFrac = width < 640 ? 0.818 : 0.682;
+            fox.yFrac = width < 640 ? 0.808 : 0.682;
             fox.state = "trot";
             fox.pausedThisPass = false;
             fox.pauseTargetX = width * (0.34 + Math.random() * 0.32);
@@ -1763,7 +1763,7 @@ export default function MeadowCreaturesCanvas({
               const nextLeft = skyFlyer.dir === -1 ? true : Math.random() < 0.5;
               skyFlyer.dir = nextLeft ? 1 : -1;
               skyFlyer.x = nextLeft ? -135 : width + 135;
-              skyFlyer.baseYFrac = width < 640 ? 0.365 : 0.505;
+              skyFlyer.baseYFrac = width < 640 ? 0.365 : 0.485;
               skyFlyer.flightPhase = Math.random() * Math.PI * 2;
               skyFlyer.wingPhase = 0;
               skyFlyer.stridePhase = 0;

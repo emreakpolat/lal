@@ -493,7 +493,7 @@ export default function ButterflyCanvas({ scrollProgressRef, scrollVelocityRef, 
       const isMob = w < 640;
       return {
         tx: w * (0.1 + Math.random() * 0.8),
-        ty: h * (isMob ? 0.77 + Math.random() * 0.16 : 0.65 + Math.random() * 0.22)
+        ty: h * (isMob ? 0.74 + Math.random() * 0.18 : 0.62 + Math.random() * 0.24)
       };
     }
 

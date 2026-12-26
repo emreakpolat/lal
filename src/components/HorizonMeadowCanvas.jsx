@@ -215,7 +215,8 @@ export default function HorizonMeadowCanvas({ scrollProgressRef, mouseRef, backg
       const farList = [];
       const nearList = [];
       const isMob = w < 640;
-      const totalCount = isMob ? 92 : 420;
+      // Rich receding horizon density (depth > 0.34 bakes into one cached farLayerCanvas copy for 60 FPS)
+      const totalCount = isMob ? 280 : 620;
 
       const flowerTypes = [
         "grass",
@@ -233,19 +234,21 @@ export default function HorizonMeadowCanvas({ scrollProgressRef, mouseRef, backg
       ];
 
       for (let i = 0; i < totalCount; i++) {
-        const depth = Math.pow(rand(), 0.92);
+        // Skew depth sample toward back rows so perspective surface area stays lush all the way to the ridge
+        const depth = Math.pow(rand(), 0.62);
         const qx = ((i * 0.61803398875) % 1) * 1.06 - 0.03 + (rand() - 0.5) * 0.03;
 
         const hillWave =
-          Math.sin(qx * Math.PI * 2.2 + 0.4) * 0.018 +
-          Math.cos(qx * Math.PI * 3.8 + 1.1) * 0.009;
-        // On mobile keep wildflower horizon compact along the bottom ~24% instead of occupying half the viewport
-        const ySpan = isMob ? 0.175 : 0.34;
-        const yBotFrac = (isMob ? 0.008 : 0.015) + depth * ySpan + hillWave * (0.35 + 0.55 * depth);
+          Math.sin(qx * Math.PI * 2.2 + 0.4) * 0.022 +
+          Math.cos(qx * Math.PI * 3.8 + 1.1) * 0.011 +
+          Math.sin(qx * Math.PI * 6.4 + 2.0) * 0.005;
+        // Foreground stays compact along the bottom while tiny perspective flowers recede deeper back into the hills
+        const ySpan = isMob ? 0.295 : 0.415;
+        const yBotFrac = (isMob ? 0.008 : 0.015) + depth * ySpan + hillWave * (0.28 + 0.72 * depth);
 
-        const baseScale = 0.86 - depth * 0.6 + (rand() - 0.5) * 0.08;
+        const baseScale = 0.86 - depth * 0.68 + (rand() - 0.5) * 0.06;
         const scale = baseScale * (isMob ? 0.72 : 1.0);
-        const alpha = (0.97 - depth * 0.46) * (0.85 + rand() * 0.15);
+        const alpha = (0.97 - depth * 0.52) * (0.85 + rand() * 0.15);
         const type = flowerTypes[Math.floor(rand() * flowerTypes.length)];
 
         const stemH =
@@ -261,20 +264,30 @@ export default function HorizonMeadowCanvas({ scrollProgressRef, mouseRef, backg
           depth,
           xFrac: qx,
           yBotFrac,
-          scale: Math.max(0.18, scale),
+          scale: Math.max(0.11, scale),
           type,
           sprite: type === "grass" ? null : sprites[type],
-          stemColor: depth > 0.72 ? "#6B926D" : depth > 0.42 ? "#41734C" : "#1E5B32",
+          stemColor:
+            depth > 0.78
+              ? "#769B78"
+              : depth > 0.52
+              ? "#4C7D55"
+              : depth > 0.28
+              ? "#2D6A3E"
+              : "#1B552E",
           stemH,
           alpha,
           appearAt,
           phase: rand() * Math.PI * 2,
           curveDir: (rand() - 0.5) * 14 * scale,
           parallax: -(20 - depth * 15),
-          clusterOffsets: rand() < (isMob ? 0.15 : 0.36) ? [(rand() - 0.5) * 12 * scale, (rand() - 0.5) * 8 * scale] : null
+          clusterOffsets:
+            rand() < (depth > 0.34 ? (isMob ? 0.24 : 0.42) : isMob ? 0.16 : 0.34)
+              ? [(rand() - 0.5) * 12 * scale, (rand() - 0.5) * 8 * scale]
+              : null
         };
 
-        if (depth > 0.30) {
+        if (depth > 0.34) {
           farList.push(entry);
         } else {
           nearList.push(entry);

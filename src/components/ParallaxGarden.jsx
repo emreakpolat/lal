@@ -74,18 +74,18 @@ function StemmedGardenRose({ variant = "crimson", height = 240, roseSize = 116, 
 }
 
 const BACK_FLORA = [
-  { id: "b1", left: "4%", bottom: "4%", type: "lavender", scale: 1.05, sway: "wind-breeze", dur: "5.2s", delay: "-1.2s", deskOnly: true },
-  { id: "b2", left: "11%", bottom: "5%", type: "grass-back", scale: 1.15, sway: "wind-grass", dur: "4.8s", delay: "-0.4s", deskOnly: true },
-  { id: "b3", left: "16%", bottom: "5%", type: "tulip-champagne", scale: 0.98, sway: "wind-gentle", dur: "5.0s", delay: "-1.7s" },
-  { id: "b4", left: "28%", bottom: "5%", type: "lavender", scale: 1.06, sway: "wind-breeze", dur: "5.5s", delay: "-2.1s", deskOnly: true },
-  { id: "b5", left: "36%", bottom: "5%", type: "rose-crimson", size: 92, h: 225, curve: -10, sway: "wind-gentle", dur: "5.4s", delay: "-0.9s", deskOnly: true },
-  { id: "b6", left: "44%", bottom: "6%", type: "daisy", scale: 0.9, sway: "wind-gentle", dur: "5.8s", delay: "-1.8s", deskOnly: true },
-  { id: "b7", left: "51%", bottom: "4%", type: "lavender", scale: 1.04, sway: "wind-breeze", dur: "4.9s", delay: "-0.7s" },
-  { id: "b8", left: "61%", bottom: "6%", type: "rose-pink-bud", size: 78, h: 220, curve: 10, sway: "wind-gentle", dur: "5.1s", delay: "-1.4s", deskOnly: true },
-  { id: "b9", left: "70%", bottom: "5%", type: "grass-back", scale: 1.12, sway: "wind-grass", dur: "4.5s", delay: "-2.9s", deskOnly: true },
-  { id: "b10", left: "82%", bottom: "5%", type: "tulip-plum", scale: 0.96, sway: "wind-gentle", dur: "5.1s", delay: "-2.3s" },
-  { id: "b11", left: "87%", bottom: "6%", type: "daisy", scale: 0.92, sway: "wind-gentle", dur: "5.3s", delay: "-1.1s", deskOnly: true },
-  { id: "b12", left: "95%", bottom: "5%", type: "lavender", scale: 1.05, sway: "wind-breeze", dur: "5.6s", delay: "-2.4s", deskOnly: true }
+  { id: "b1", left: "4%", bottom: "8%", type: "lavender", scale: 0.92, sway: "wind-breeze", dur: "5.2s", delay: "-1.2s", deskOnly: true },
+  { id: "b2", left: "11%", bottom: "9%", type: "grass-back", scale: 1.0, sway: "wind-grass", dur: "4.8s", delay: "-0.4s", deskOnly: true },
+  { id: "b3", left: "16%", bottom: "8%", type: "tulip-champagne", scale: 0.88, sway: "wind-gentle", dur: "5.0s", delay: "-1.7s" },
+  { id: "b4", left: "28%", bottom: "9%", type: "lavender", scale: 0.94, sway: "wind-breeze", dur: "5.5s", delay: "-2.1s", deskOnly: true },
+  { id: "b5", left: "36%", bottom: "9%", type: "rose-crimson", size: 84, h: 210, curve: -10, sway: "wind-gentle", dur: "5.4s", delay: "-0.9s", deskOnly: true },
+  { id: "b6", left: "44%", bottom: "10%", type: "daisy", scale: 0.82, sway: "wind-gentle", dur: "5.8s", delay: "-1.8s", deskOnly: true },
+  { id: "b7", left: "51%", bottom: "8%", type: "lavender", scale: 0.9, sway: "wind-breeze", dur: "4.9s", delay: "-0.7s" },
+  { id: "b8", left: "61%", bottom: "10%", type: "rose-pink-bud", size: 72, h: 205, curve: 10, sway: "wind-gentle", dur: "5.1s", delay: "-1.4s", deskOnly: true },
+  { id: "b9", left: "70%", bottom: "9%", type: "grass-back", scale: 0.98, sway: "wind-grass", dur: "4.5s", delay: "-2.9s", deskOnly: true },
+  { id: "b10", left: "82%", bottom: "8%", type: "tulip-plum", scale: 0.86, sway: "wind-gentle", dur: "5.1s", delay: "-2.3s" },
+  { id: "b11", left: "87%", bottom: "10%", type: "daisy", scale: 0.82, sway: "wind-gentle", dur: "5.3s", delay: "-1.1s", deskOnly: true },
+  { id: "b12", left: "95%", bottom: "9%", type: "lavender", scale: 0.92, sway: "wind-breeze", dur: "5.6s", delay: "-2.4s", deskOnly: true }
 ];
 
 const MID_FLORA = [
@@ -414,14 +414,14 @@ function ParallaxGarden({
           />
         </div>
 
-        {/* Soft Continuous Sunlit Valley & Meadow Slope (Zero oval edges or SVG raster overhead) */}
-        <div ref={hillsRef} className="pointer-events-none absolute inset-x-0 bottom-0 h-[34vh] sm:h-[52vh] will-change-transform">
+        {/* Soft Continuous Sunlit Valley & Meadow Slope stretching toward far horizon mist */}
+        <div ref={hillsRef} className="pointer-events-none absolute inset-x-0 bottom-0 h-[43vh] sm:h-[60vh] will-change-transform">
           <div
             aria-hidden="true"
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(114, 152, 114, 0) 0%, rgba(102, 144, 104, 0.24) 22%, rgba(68, 114, 76, 0.68) 46%, rgba(34, 80, 48, 0.94) 70%, rgba(15, 46, 26, 0.99) 88%, #07190E 100%)"
+                "linear-gradient(180deg, rgba(116, 152, 114, 0) 0%, rgba(102, 144, 102, 0.22) 18%, rgba(74, 120, 80, 0.56) 38%, rgba(42, 92, 54, 0.88) 64%, rgba(18, 52, 30, 0.98) 85%, #07190E 100%)"
             }}
           />
           <div
@@ -429,7 +429,7 @@ function ParallaxGarden({
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(130% 80% at 50% 100%, rgba(12, 42, 24, 0.96) 0%, rgba(28, 70, 42, 0.55) 48%, rgba(86, 130, 92, 0) 85%)"
+                "radial-gradient(135% 84% at 50% 100%, rgba(12, 42, 24, 0.96) 0%, rgba(30, 74, 44, 0.55) 52%, rgba(92, 134, 96, 0) 88%)"
             }}
           />
         </div>
@@ -455,7 +455,7 @@ function ParallaxGarden({
           style={{ translate: "var(--mx, 0px) var(--my, 0px)" }}
         >
           {BACK_FLORA.map((item) => (
-            <FloraSpecimenItem key={item.id} item={item} mobileScale="scale-[0.44] sm:scale-[0.86] lg:scale-100" />
+            <FloraSpecimenItem key={item.id} item={item} mobileScale="scale-[0.38] sm:scale-[0.78] lg:scale-[0.94]" />
           ))}
         </div>
 
