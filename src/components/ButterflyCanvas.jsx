@@ -529,12 +529,12 @@ export default function ButterflyCanvas({ scrollProgressRef, scrollVelocityRef, 
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targetButterflies = w < 640 ? 4 : 6;
+      const targetButterflies = w < 640 ? 3 : 6;
       if (butterflies.length !== targetButterflies) {
         butterflies = Array.from({ length: targetButterflies }, (_, i) => createButterfly(i, width, height));
       }
 
-      const targetBees = w < 640 ? 3 : 4;
+      const targetBees = 2;
       if (bees.length !== targetBees) {
         bees = Array.from({ length: targetBees }, (_, i) => createBee(i, width, height));
       }

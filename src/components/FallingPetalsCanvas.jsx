@@ -66,9 +66,10 @@ export default function FallingPetalsCanvas({ scrollProgressRef, scrollVelocityR
     let petals = [];
 
     function createPetal(w, h, startRandomY = true) {
+      const fadeEndFrac = w < 640 ? 0.48 : 0.52;
       return {
         x: Math.random() * (w + 120) - 60,
-        y: startRandomY ? Math.random() * h : -40 - Math.random() * 140,
+        y: startRandomY ? Math.random() * (h * fadeEndFrac * 0.9) : -40 - Math.random() * 140,
         size: 14 + Math.random() * 13,
         vy: 0.34 + Math.random() * 0.36,
         vx: -0.2 + Math.random() * 0.55,
@@ -127,6 +128,9 @@ export default function FallingPetalsCanvas({ scrollProgressRef, scrollVelocityR
           hasContent = true;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, width, height);
+          const fadeStartY = height * (width < 640 ? 0.3 : 0.34);
+          const fadeEndY = height * (width < 640 ? 0.48 : 0.52);
+
           for (let i = 0; i < petals.length; i++) {
             const p = petals[i];
             const step = dt / 16.67;
@@ -135,17 +139,23 @@ export default function FallingPetalsCanvas({ scrollProgressRef, scrollVelocityR
             p.x += (p.vx + Math.sin(now * p.swayFreq + p.flipPhase) * p.swayAmp + speedBoost * 0.2) * step;
             p.rotZ += (p.rotSpeed + speedBoost * 0.008) * step;
 
-            if (p.y > height + 50 || p.x > width + 80 || p.x < -80) {
+            // Fade smoothly and vanish before reaching the flower bed so meadow stays airy & uncluttered
+            if (p.y >= fadeEndY || p.x > width + 80 || p.x < -80) {
               petals[i] = createPetal(width, height, false);
               continue;
             }
+
+            const skyFade =
+              p.y <= fadeStartY
+                ? 1
+                : Math.pow(Math.max(0, (fadeEndY - p.y) / (fadeEndY - fadeStartY)), 1.35);
 
             const flipCos = Math.cos(now * p.flipSpeed + p.flipPhase);
             const scaleY = 0.35 + Math.abs(flipCos) * 0.65;
 
             const cos = Math.cos(p.rotZ);
             const sin = Math.sin(p.rotZ);
-            ctx.globalAlpha = p.alpha * layerOpacity * (0.65 + 0.35 * Math.abs(flipCos));
+            ctx.globalAlpha = p.alpha * layerOpacity * skyFade * (0.65 + 0.35 * Math.abs(flipCos));
             ctx.setTransform(
               cos * dpr,
               sin * dpr,
@@ -175,6 +185,7 @@ export default function FallingPetalsCanvas({ scrollProgressRef, scrollVelocityR
   return (
     <canvas
       ref={canvasRef}
+      data-testid="falling-petals-canvas"
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-30"
     />
