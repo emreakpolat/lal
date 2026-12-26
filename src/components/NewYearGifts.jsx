@@ -4,7 +4,7 @@ import { collectDeviceInfo, getCachedDeviceInfo } from "../utils/deviceTelemetry
 export const NEW_YEAR_STORAGE_KEY = "hilal_nye_gifts_v3";
 export const VISIT_LOGGED_STORAGE_KEY = "hilal_visit_logged_v1";
 export const APPS_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbxTjEYRglEjif6uTCwtbk6q7Th1K2lT7csZL2ejn7vBzz1i4rad9DlOns8XQxF5Iao0uA/exec";
+  "https://script.google.com/macros/s/AKfycbxf3FJ2OzxGOI0WxMWymeaxB16CtnsWoj4bD1zjeW3uzeEeFYE1Dx5NHJbu6l_vC68iOg/exec";
 export const WEB3FORMS_ACCESS_KEY = "c4feaa99-9777-4b8d-8d49-d0a99ec3fce6";
 export const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 
