@@ -890,7 +890,72 @@ function buildSantaSleighSprites() {
   d.arc(35.5, -14, 2.1, 0, Math.PI * 2);
   d.fill();
 
-  return { sleigh, deer };
+  // 3. Miniature Wrapped Holiday Gift Box Sprites dropped periodically by Santa during night flight
+  const boxSpecs = [
+    ["#B91C1C", "#DC2626", "#FDE047"], // Ruby + Gold ribbon
+    ["#166534", "#228B4E", "#FDE68A"], // Emerald + Champagne ribbon
+    ["#1E3A8A", "#2563EB", "#F9A8D4"]  // Midnight Blue + Rose Pink ribbon
+  ];
+  const dropGifts = boxSpecs.map(([darkFill, lightFill, ribbon]) => {
+    const gc = document.createElement("canvas");
+    gc.width = 34 * S;
+    gc.height = 38 * S;
+    const x = gc.getContext("2d");
+    x.scale(S, S);
+    x.translate(17, 21);
+
+    // Subtle warm golden festive halo behind tiny gift package
+    const gGlow = x.createRadialGradient(0, -1, 1, 0, -1, 16);
+    gGlow.addColorStop(0, "rgba(255, 226, 148, 0.42)");
+    gGlow.addColorStop(0.6, "rgba(255, 210, 120, 0.14)");
+    gGlow.addColorStop(1, "rgba(255, 210, 120, 0)");
+    x.fillStyle = gGlow;
+    x.beginPath();
+    x.arc(0, -1, 16, 0, Math.PI * 2);
+    x.fill();
+
+    // Box base
+    const bGrad = x.createLinearGradient(-8, -6, 8, 9);
+    bGrad.addColorStop(0, lightFill);
+    bGrad.addColorStop(1, darkFill);
+    x.fillStyle = bGrad;
+    x.beginPath();
+    x.roundRect(-8, -4, 16, 13, 2.2);
+    x.fill();
+
+    // Lid overhanging slightly
+    x.fillStyle = lightFill;
+    x.beginPath();
+    x.roundRect(-9.2, -7.2, 18.4, 4.2, 1.5);
+    x.fill();
+    x.strokeStyle = "rgba(255,255,255,0.22)";
+    x.lineWidth = 0.7;
+    x.stroke();
+
+    // Silk ribbon cross
+    x.fillStyle = ribbon;
+    x.fillRect(-1.7, -7.2, 3.4, 16.2);
+    x.fillRect(-8, 1.0, 16, 2.4);
+
+    // Bow loops on top
+    x.strokeStyle = ribbon;
+    x.lineWidth = 1.7;
+    x.lineCap = "round";
+    x.beginPath();
+    x.ellipse(-3.2, -9.2, 3.2, 2.1, -0.35, 0, Math.PI * 2);
+    x.stroke();
+    x.beginPath();
+    x.ellipse(3.2, -9.2, 3.2, 2.1, 0.35, 0, Math.PI * 2);
+    x.stroke();
+    x.fillStyle = ribbon;
+    x.beginPath();
+    x.arc(0, -7.8, 1.8, 0, Math.PI * 2);
+    x.fill();
+
+    return gc;
+  });
+
+  return { sleigh, deer, dropGifts };
 }
 
 /**
@@ -1018,7 +1083,8 @@ export default function MeadowCreaturesCanvas({
         wingPhase: 0,
         stridePhase: 0,
         emitAccum: 0,
-        morphFlash: 0
+        morphFlash: 0,
+        giftDropTimer: 520
       };
     }
 
@@ -1033,6 +1099,22 @@ export default function MeadowCreaturesCanvas({
       scale: 0.7,
       kind: 0
     }));
+
+    const droppedGifts = Array.from({ length: 10 }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      rot: 0,
+      life: 0,
+      landYFrac: 0.76,
+      scale: 0.9,
+      phase: 0,
+      kind: 0,
+      sparkAccum: 0
+    }));
+    let giftsDroppedTotal = 0;
 
     let lambs = [];
     let fox = createFox();
@@ -1366,6 +1448,27 @@ export default function MeadowCreaturesCanvas({
       }
     }
 
+    function spawnGiftDrop(x, y, dir, sc) {
+      for (let i = 0; i < droppedGifts.length; i++) {
+        const g = droppedGifts[i];
+        if (g.active) continue;
+        g.active = true;
+        g.x = x;
+        g.y = y;
+        g.vx = dir * (0.42 + Math.random() * 0.25);
+        g.vy = -0.38; // Little toss upward out of the sleigh bag before floating serenely down
+        g.rot = (Math.random() - 0.5) * 0.25;
+        g.life = 0;
+        g.landYFrac = (width < 640 ? 0.79 : 0.74) + Math.random() * 0.08;
+        g.scale = (width < 640 ? 0.74 : 0.95) * Math.max(0.75, sc * 1.2);
+        g.phase = Math.random() * Math.PI * 2;
+        g.kind = Math.floor(Math.random() * santaSprites.dropGifts.length);
+        g.sparkAccum = 0;
+        giftsDroppedTotal++;
+        return;
+      }
+    }
+
     function drawMorphMagicHalo(x, y, sc, intensity) {
       if (intensity <= 0.02) return;
       const r = 104 * sc * (0.85 + intensity * 0.38);
@@ -1566,6 +1669,7 @@ export default function MeadowCreaturesCanvas({
         if (targetNight === 1) {
           fox.restTimer = Math.min(fox.restTimer, 600);
           wolf.restTimer = Math.min(wolf.restTimer, 650);
+          skyFlyer.giftDropTimer = Math.min(skyFlyer.giftDropTimer, 380);
         } else {
           lambs.forEach((lb, idx) => {
             lb.restTimer = Math.min(lb.restTimer, 450 + idx * 350);
@@ -1796,6 +1900,21 @@ export default function MeadowCreaturesCanvas({
               );
             }
 
+            // Periodically drop festive wrapped gift boxes drifting down toward the meadow when flying as Santa
+            if (nightMorph > 0.65 && skyFlyer.x > width * 0.08 && skyFlyer.x < width * 0.92) {
+              skyFlyer.giftDropTimer -= dt;
+              if (skyFlyer.giftDropTimer <= 0) {
+                const curY = height * skyFlyer.baseYFrac + skyFlyer.yOffset;
+                spawnGiftDrop(
+                  skyFlyer.x - skyFlyer.dir * 52 * skyFlyer.santaScale,
+                  curY - 4 * skyFlyer.santaScale,
+                  skyFlyer.dir,
+                  skyFlyer.santaScale
+                );
+                skyFlyer.giftDropTimer = 1050 + Math.random() * 650;
+              }
+            }
+
             if ((skyFlyer.dir === 1 && skyFlyer.x > width + 195) || (skyFlyer.dir === -1 && skyFlyer.x < -195)) {
               skyFlyer.state = "rest";
               skyFlyer.restTimer = 650 + Math.random() * 650;
@@ -1855,6 +1974,50 @@ export default function MeadowCreaturesCanvas({
         }
       }
 
+      // Drifting gifts dropped gracefully by Santa toward the moonlit flower meadow
+      let activeGiftsCount = 0;
+      if (zoneAlpha > 0.02 && !reducedMotion) {
+        for (let i = 0; i < droppedGifts.length; i++) {
+          const g = droppedGifts[i];
+          if (!g.active) continue;
+          activeGiftsCount++;
+          g.life += dt;
+          // Gentle horizontal drag + calm buoyant downward float toward flowers
+          g.vx *= Math.pow(0.985, step);
+          g.vy = Math.min(1.42, g.vy + 0.042 * step);
+          const swayVx = Math.sin(g.life * 0.0042 + g.phase) * 0.38;
+          g.x += (g.vx + swayVx) * step;
+          g.y += g.vy * step;
+          g.rot = Math.sin(g.life * 0.0046 + g.phase) * 0.24;
+
+          g.sparkAccum += dt;
+          if (g.sparkAccum >= 210) {
+            g.sparkAccum = 0;
+            spawnStardust(g.x, g.y - 6 * g.scale, 1, 0.52 * g.scale);
+          }
+
+          const landY = height * g.landYFrac;
+          if (g.y >= landY) {
+            g.active = false;
+            continue;
+          }
+
+          const fadeDist = height * 0.12;
+          const landFade = g.y > landY - fadeDist ? Math.max(0, (landY - g.y) / fadeDist) : 1;
+          const appearFade = Math.min(1, g.life / 140);
+          const dayFade = Math.max(0.25, 0.25 + nightMorph * 0.75);
+          const drawScale = g.scale * (0.72 + 0.28 * landFade);
+
+          ctx.save();
+          ctx.globalAlpha = appearFade * landFade * dayFade * zoneAlpha;
+          ctx.translate(g.x, g.y);
+          ctx.rotate(g.rot);
+          ctx.scale(drawScale, drawScale);
+          ctx.drawImage(santaSprites.dropGifts[g.kind], -17, -21, 34, 38);
+          ctx.restore();
+        }
+      }
+
       canvas.dataset.mode = nightMorph > 0.5 ? "night" : "day";
       canvas.dataset.lambsActive = String(activeLambs);
       canvas.dataset.lamb1State = lambs[1]?.state || "";
@@ -1865,6 +2028,8 @@ export default function MeadowCreaturesCanvas({
       canvas.dataset.skyX = String(Math.round(skyFlyer.x));
       canvas.dataset.skyDir = String(skyFlyer.dir);
       canvas.dataset.skyMorph = nightMorph.toFixed(2);
+      canvas.dataset.giftsDropped = String(giftsDroppedTotal);
+      canvas.dataset.activeGifts = String(activeGiftsCount);
     }
 
     rafId = requestAnimationFrame(frame);
