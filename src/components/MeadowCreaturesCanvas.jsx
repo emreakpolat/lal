@@ -945,7 +945,7 @@ export default function MeadowCreaturesCanvas({
         idx,
         isHopper,
         x: startInside ? w * (idx === 0 ? 0.25 : 0.72) : fromLeft ? -56 : w + 56,
-        yFrac: isMob ? (idx === 0 ? 0.576 : 0.596) : idx === 0 ? 0.625 : 0.65,
+        yFrac: isMob ? (idx === 0 ? 0.768 : 0.79) : idx === 0 ? 0.655 : 0.68,
         dir,
         scale: idx === 0 ? scales.lambCalm : scales.lambPlayful,
         state: startInside ? (isHopper ? "hop" : "graze") : "walk",
@@ -966,7 +966,7 @@ export default function MeadowCreaturesCanvas({
       const fromLeft = Math.random() < 0.5;
       return {
         x: fromLeft ? -86 : w + 86,
-        yFrac: w < 640 ? 0.63 : 0.648,
+        yFrac: w < 640 ? 0.818 : 0.682,
         dir: fromLeft ? 1 : -1,
         scale: scales.fox,
         state: "rest",
@@ -986,7 +986,7 @@ export default function MeadowCreaturesCanvas({
       const fromLeft = Math.random() < 0.5;
       return {
         x: fromLeft ? -72 : w + 72,
-        yFrac: w < 640 ? 0.538 : 0.568, // High on the far misty horizon ridge
+        yFrac: w < 640 ? 0.732 : 0.605, // High on the far misty horizon ridge
         dir: fromLeft ? 1 : -1,
         scale: scales.wolf,
         state: "rest",
@@ -1092,13 +1092,13 @@ export default function MeadowCreaturesCanvas({
           santa.x *= rx;
         }
         lambs[0].scale = scales.lambCalm;
-        lambs[0].yFrac = isMob ? 0.576 : 0.625;
+        lambs[0].yFrac = isMob ? 0.768 : 0.655;
         lambs[1].scale = scales.lambPlayful;
-        lambs[1].yFrac = isMob ? 0.596 : 0.65;
+        lambs[1].yFrac = isMob ? 0.79 : 0.68;
         fox.scale = scales.fox;
-        fox.yFrac = isMob ? 0.63 : 0.648;
+        fox.yFrac = isMob ? 0.818 : 0.682;
         wolf.scale = scales.wolf;
-        wolf.yFrac = isMob ? 0.538 : 0.568;
+        wolf.yFrac = isMob ? 0.732 : 0.605;
         unicorn.scale = scales.unicorn;
         unicorn.baseYFrac = isMob ? 0.37 : 0.508;
         santa.scale = scales.santa;
@@ -1642,7 +1642,7 @@ export default function MeadowCreaturesCanvas({
             const fromLeft = Math.random() < 0.5;
             wolf.dir = fromLeft ? 1 : -1;
             wolf.x = fromLeft ? -72 : width + 72;
-            wolf.yFrac = width < 640 ? 0.538 : 0.568;
+            wolf.yFrac = width < 640 ? 0.732 : 0.605;
             wolf.state = "prowl";
             wolf.howledThisPass = false;
             wolf.howlTargetX =
@@ -1688,7 +1688,7 @@ export default function MeadowCreaturesCanvas({
             const fromLeft = Math.random() < 0.5;
             fox.dir = fromLeft ? 1 : -1;
             fox.x = fromLeft ? -86 : width + 86;
-            fox.yFrac = width < 640 ? 0.63 : 0.648;
+            fox.yFrac = width < 640 ? 0.818 : 0.682;
             fox.state = "trot";
             fox.pausedThisPass = false;
             fox.pauseTargetX = width * (0.34 + Math.random() * 0.32);

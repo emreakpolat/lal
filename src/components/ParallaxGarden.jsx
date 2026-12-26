@@ -74,49 +74,49 @@ function StemmedGardenRose({ variant = "crimson", height = 240, roseSize = 116, 
 }
 
 const BACK_FLORA = [
-  { id: "b1", left: "4%", bottom: "11%", type: "lavender", scale: 1.05, sway: "wind-breeze", dur: "5.2s", delay: "-1.2s" },
-  { id: "b2", left: "11%", bottom: "12%", type: "grass-back", scale: 1.15, sway: "wind-grass", dur: "4.8s", delay: "-0.4s", deskOnly: true },
-  { id: "b3", left: "19%", bottom: "12%", type: "tulip-champagne", scale: 0.98, sway: "wind-gentle", dur: "5.0s", delay: "-1.7s" },
-  { id: "b4", left: "28%", bottom: "11%", type: "lavender", scale: 1.06, sway: "wind-breeze", dur: "5.5s", delay: "-2.1s", deskOnly: true },
-  { id: "b5", left: "36%", bottom: "12%", type: "rose-crimson", size: 92, h: 225, curve: -10, sway: "wind-gentle", dur: "5.4s", delay: "-0.9s" },
-  { id: "b6", left: "44%", bottom: "12%", type: "daisy", scale: 0.9, sway: "wind-gentle", dur: "5.8s", delay: "-1.8s", deskOnly: true },
-  { id: "b7", left: "53%", bottom: "12%", type: "lavender", scale: 1.08, sway: "wind-breeze", dur: "4.9s", delay: "-0.7s" },
-  { id: "b8", left: "61%", bottom: "13%", type: "rose-pink-bud", size: 78, h: 220, curve: 10, sway: "wind-gentle", dur: "5.1s", delay: "-1.4s", deskOnly: true },
-  { id: "b9", left: "70%", bottom: "11%", type: "grass-back", scale: 1.12, sway: "wind-grass", dur: "4.5s", delay: "-2.9s", deskOnly: true },
-  { id: "b10", left: "79%", bottom: "12%", type: "tulip-plum", scale: 0.96, sway: "wind-gentle", dur: "5.1s", delay: "-2.3s" },
-  { id: "b11", left: "87%", bottom: "12%", type: "daisy", scale: 0.92, sway: "wind-gentle", dur: "5.3s", delay: "-1.1s", deskOnly: true },
-  { id: "b12", left: "95%", bottom: "11%", type: "lavender", scale: 1.05, sway: "wind-breeze", dur: "5.6s", delay: "-2.4s" }
+  { id: "b1", left: "4%", bottom: "4%", type: "lavender", scale: 1.05, sway: "wind-breeze", dur: "5.2s", delay: "-1.2s", deskOnly: true },
+  { id: "b2", left: "11%", bottom: "5%", type: "grass-back", scale: 1.15, sway: "wind-grass", dur: "4.8s", delay: "-0.4s", deskOnly: true },
+  { id: "b3", left: "16%", bottom: "5%", type: "tulip-champagne", scale: 0.98, sway: "wind-gentle", dur: "5.0s", delay: "-1.7s" },
+  { id: "b4", left: "28%", bottom: "5%", type: "lavender", scale: 1.06, sway: "wind-breeze", dur: "5.5s", delay: "-2.1s", deskOnly: true },
+  { id: "b5", left: "36%", bottom: "5%", type: "rose-crimson", size: 92, h: 225, curve: -10, sway: "wind-gentle", dur: "5.4s", delay: "-0.9s", deskOnly: true },
+  { id: "b6", left: "44%", bottom: "6%", type: "daisy", scale: 0.9, sway: "wind-gentle", dur: "5.8s", delay: "-1.8s", deskOnly: true },
+  { id: "b7", left: "51%", bottom: "4%", type: "lavender", scale: 1.04, sway: "wind-breeze", dur: "4.9s", delay: "-0.7s" },
+  { id: "b8", left: "61%", bottom: "6%", type: "rose-pink-bud", size: 78, h: 220, curve: 10, sway: "wind-gentle", dur: "5.1s", delay: "-1.4s", deskOnly: true },
+  { id: "b9", left: "70%", bottom: "5%", type: "grass-back", scale: 1.12, sway: "wind-grass", dur: "4.5s", delay: "-2.9s", deskOnly: true },
+  { id: "b10", left: "82%", bottom: "5%", type: "tulip-plum", scale: 0.96, sway: "wind-gentle", dur: "5.1s", delay: "-2.3s" },
+  { id: "b11", left: "87%", bottom: "6%", type: "daisy", scale: 0.92, sway: "wind-gentle", dur: "5.3s", delay: "-1.1s", deskOnly: true },
+  { id: "b12", left: "95%", bottom: "5%", type: "lavender", scale: 1.05, sway: "wind-breeze", dur: "5.6s", delay: "-2.4s", deskOnly: true }
 ];
 
 const MID_FLORA = [
-  { id: "m1", left: "3%", bottom: "4%", type: "tulip-champagne", scale: 1.1, sway: "wind-breeze", dur: "4.6s", delay: "-1.5s", deskOnly: true },
-  { id: "m2", left: "11%", bottom: "4%", type: "rose-pink", size: 120, h: 276, curve: -12, sway: "wind-gentle", dur: "5.2s", delay: "-0.9s" },
-  { id: "m3", left: "19%", bottom: "4%", type: "lavender", scale: 1.14, sway: "wind-breeze", dur: "4.4s", delay: "-1.9s", deskOnly: true },
-  { id: "m4", left: "27%", bottom: "4%", type: "daisy", scale: 1.06, sway: "wind-breeze", dur: "4.3s", delay: "-2.6s" },
-  { id: "m5", left: "36%", bottom: "4%", type: "tulip-coral", scale: 1.14, sway: "wind-gentle", dur: "5.0s", delay: "-1.1s" },
-  { id: "m6", left: "44%", bottom: "4%", type: "lavender", scale: 1.12, sway: "wind-breeze", dur: "4.8s", delay: "-2.0s", deskOnly: true },
-  { id: "m7", left: "51%", bottom: "4%", type: "rose-crimson", size: 126, h: 290, curve: 14, sway: "wind-gentle", dur: "5.4s", delay: "-2.2s" },
-  { id: "m8", left: "60%", bottom: "4%", type: "daisy", scale: 1.04, sway: "wind-gentle", dur: "4.9s", delay: "-0.9s", deskOnly: true },
-  { id: "m9", left: "68%", bottom: "4%", type: "tulip-plum", scale: 1.12, sway: "wind-breeze", dur: "4.7s", delay: "-0.5s" },
-  { id: "m10", left: "77%", bottom: "3%", type: "rose-pink-bud", size: 84, h: 248, curve: -10, sway: "wind-breeze", dur: "4.4s", delay: "-3.1s", deskOnly: true },
-  { id: "m11", left: "86%", bottom: "4%", type: "daisy", scale: 1.05, sway: "wind-gentle", dur: "5.1s", delay: "-1.7s" },
-  { id: "m12", left: "95%", bottom: "3%", type: "tulip-champagne", scale: 1.14, sway: "wind-breeze", dur: "4.5s", delay: "-2.3s", deskOnly: true }
+  { id: "m1", left: "3%", bottom: "2%", type: "tulip-champagne", scale: 1.1, sway: "wind-breeze", dur: "4.6s", delay: "-1.5s", deskOnly: true },
+  { id: "m2", left: "14%", bottom: "1%", type: "rose-pink", size: 116, h: 256, curve: -12, sway: "wind-gentle", dur: "5.2s", delay: "-0.9s" },
+  { id: "m3", left: "19%", bottom: "2%", type: "lavender", scale: 1.14, sway: "wind-breeze", dur: "4.4s", delay: "-1.9s", deskOnly: true },
+  { id: "m4", left: "27%", bottom: "2%", type: "daisy", scale: 1.06, sway: "wind-breeze", dur: "4.3s", delay: "-2.6s", deskOnly: true },
+  { id: "m5", left: "37%", bottom: "1%", type: "tulip-coral", scale: 1.08, sway: "wind-gentle", dur: "5.0s", delay: "-1.1s" },
+  { id: "m6", left: "44%", bottom: "2%", type: "lavender", scale: 1.12, sway: "wind-breeze", dur: "4.8s", delay: "-2.0s", deskOnly: true },
+  { id: "m7", left: "51%", bottom: "2%", type: "rose-crimson", size: 126, h: 276, curve: 14, sway: "wind-gentle", dur: "5.4s", delay: "-2.2s", deskOnly: true },
+  { id: "m8", left: "60%", bottom: "2%", type: "daisy", scale: 1.04, sway: "wind-gentle", dur: "4.9s", delay: "-0.9s", deskOnly: true },
+  { id: "m9", left: "66%", bottom: "1%", type: "tulip-plum", scale: 1.06, sway: "wind-breeze", dur: "4.7s", delay: "-0.5s" },
+  { id: "m10", left: "77%", bottom: "2%", type: "rose-pink-bud", size: 84, h: 248, curve: -10, sway: "wind-breeze", dur: "4.4s", delay: "-3.1s", deskOnly: true },
+  { id: "m11", left: "86%", bottom: "1%", type: "daisy", scale: 1.0, sway: "wind-gentle", dur: "5.1s", delay: "-1.7s" },
+  { id: "m12", left: "95%", bottom: "2%", type: "tulip-champagne", scale: 1.14, sway: "wind-breeze", dur: "4.5s", delay: "-2.3s", deskOnly: true }
 ];
 
 const FRONT_FLORA = [
-  { id: "f1", left: "1%", bottom: "-2%", type: "grass-dark", scale: 1.45, sway: "wind-grass", dur: "3.7s", delay: "-0.8s" },
-  { id: "f2", left: "9%", bottom: "-1%", type: "rose-crimson", size: 144, h: 310, curve: 18, sway: "wind-gentle", dur: "5.1s", delay: "-1.9s" },
+  { id: "f1", left: "2%", bottom: "-2%", type: "grass-dark", scale: 1.32, sway: "wind-grass", dur: "3.7s", delay: "-0.8s" },
+  { id: "f2", left: "10%", bottom: "-2%", type: "rose-crimson", size: 136, h: 280, curve: 18, sway: "wind-gentle", dur: "5.1s", delay: "-1.9s", deskOnly: true },
   { id: "f3", left: "18%", bottom: "-2%", type: "tulip-coral", scale: 1.18, sway: "wind-breeze", dur: "4.5s", delay: "-1.2s", deskOnly: true },
-  { id: "f4", left: "26%", bottom: "-2%", type: "lavender", scale: 1.28, sway: "wind-breeze", dur: "4.1s", delay: "-2.5s" },
+  { id: "f4", left: "26%", bottom: "-2%", type: "lavender", scale: 1.24, sway: "wind-breeze", dur: "4.1s", delay: "-2.5s" },
   { id: "f5", left: "34%", bottom: "-1%", type: "grass-mid", scale: 1.26, sway: "wind-grass", dur: "3.9s", delay: "-1.3s", deskOnly: true },
-  { id: "f6", left: "43%", bottom: "-2%", type: "daisy", scale: 1.2, sway: "wind-breeze", dur: "4.3s", delay: "-0.6s" },
-  { id: "f7", left: "51%", bottom: "-1%", type: "rose-pink", size: 132, h: 288, curve: -12, sway: "wind-gentle", dur: "5.0s", delay: "-2.0s" },
+  { id: "f6", left: "44%", bottom: "-2%", type: "daisy", scale: 1.14, sway: "wind-breeze", dur: "4.3s", delay: "-0.6s" },
+  { id: "f7", left: "54%", bottom: "-2%", type: "rose-pink", size: 126, h: 266, curve: -12, sway: "wind-gentle", dur: "5.0s", delay: "-2.0s" },
   { id: "f8", left: "60%", bottom: "-2%", type: "tulip-coral", scale: 1.26, sway: "wind-gentle", dur: "4.8s", delay: "-2.7s", deskOnly: true },
   { id: "f9", left: "69%", bottom: "-1%", type: "grass-mid", scale: 1.28, sway: "wind-grass", dur: "3.6s", delay: "-1.6s", deskOnly: true },
-  { id: "f10", left: "78%", bottom: "-2%", type: "rose-crimson", size: 138, h: 296, curve: -16, sway: "wind-gentle", dur: "5.3s", delay: "-0.4s" },
-  { id: "f11", left: "87%", bottom: "-1%", type: "rose-pink", size: 128, h: 284, curve: 14, sway: "wind-gentle", dur: "4.9s", delay: "-1.5s", deskOnly: true },
-  { id: "f12", left: "93%", bottom: "0%", type: "lavender", scale: 1.28, sway: "wind-breeze", dur: "4.2s", delay: "-2.1s" },
-  { id: "f13", left: "98%", bottom: "-2%", type: "grass-dark", scale: 1.48, sway: "wind-grass", dur: "3.8s", delay: "-1.1s" }
+  { id: "f10", left: "78%", bottom: "-2%", type: "rose-crimson", size: 132, h: 274, curve: -16, sway: "wind-gentle", dur: "5.3s", delay: "-0.4s" },
+  { id: "f11", left: "87%", bottom: "-1%", type: "rose-pink", size: 128, h: 268, curve: 14, sway: "wind-gentle", dur: "4.9s", delay: "-1.5s", deskOnly: true },
+  { id: "f12", left: "93%", bottom: "0%", type: "lavender", scale: 1.24, sway: "wind-breeze", dur: "4.2s", delay: "-2.1s", deskOnly: true },
+  { id: "f13", left: "98%", bottom: "-2%", type: "grass-dark", scale: 1.32, sway: "wind-grass", dur: "3.8s", delay: "-1.1s" }
 ];
 
 function renderSpecimen(item) {
@@ -224,10 +224,10 @@ function ParallaxGarden({
       gsap.set(skyGiftsRef.current, { opacity: 0, y: 20, pointerEvents: "none" });
       gsap.set(hillsRef.current, { y: 70 });
 
-      // Pure translateY + opacity on just 3 cached plane layers (zero per-SVG scaleY re-rasterization)
-      gsap.set(backPlaneRef.current, { y: 145, opacity: 0 });
-      gsap.set(midPlaneRef.current, { y: 185, opacity: 0 });
-      gsap.set(frontPlaneRef.current, { y: 235, opacity: 0 });
+      // Keep plants anchored low to the ground without rising further up into the screen as you scroll
+      gsap.set(backPlaneRef.current, { y: 95, opacity: 0 });
+      gsap.set(midPlaneRef.current, { y: 125, opacity: 0 });
+      gsap.set(frontPlaneRef.current, { y: 155, opacity: 0 });
 
       const master = gsap.timeline({
         scrollTrigger: {
@@ -254,9 +254,9 @@ function ParallaxGarden({
 
       master.to(hillsRef.current, { y: 0, duration: 0.65, ease: "power2.out" }, 0);
 
-      master.to(backPlaneRef.current, { y: -16, opacity: 0.9, duration: 0.48, ease: "power2.out" }, 0.08);
-      master.to(midPlaneRef.current, { y: -32, opacity: 1, duration: 0.52, ease: "power2.out" }, 0.18);
-      master.to(frontPlaneRef.current, { y: -52, opacity: 1, duration: 0.54, ease: "power2.out" }, 0.30);
+      master.to(backPlaneRef.current, { y: 0, opacity: 0.9, duration: 0.48, ease: "power2.out" }, 0.08);
+      master.to(midPlaneRef.current, { y: 0, opacity: 1, duration: 0.52, ease: "power2.out" }, 0.18);
+      master.to(frontPlaneRef.current, { y: 0, opacity: 1, duration: 0.54, ease: "power2.out" }, 0.30);
 
       master.to(
         skyGiftsRef.current,
@@ -415,7 +415,7 @@ function ParallaxGarden({
         </div>
 
         {/* Soft Continuous Sunlit Valley & Meadow Slope (Zero oval edges or SVG raster overhead) */}
-        <div ref={hillsRef} className="pointer-events-none absolute inset-x-0 bottom-0 h-[56vh] will-change-transform">
+        <div ref={hillsRef} className="pointer-events-none absolute inset-x-0 bottom-0 h-[34vh] sm:h-[52vh] will-change-transform">
           <div
             aria-hidden="true"
             className="absolute inset-0"
@@ -455,7 +455,7 @@ function ParallaxGarden({
           style={{ translate: "var(--mx, 0px) var(--my, 0px)" }}
         >
           {BACK_FLORA.map((item) => (
-            <FloraSpecimenItem key={item.id} item={item} mobileScale="scale-[0.72] sm:scale-[0.88] lg:scale-100" />
+            <FloraSpecimenItem key={item.id} item={item} mobileScale="scale-[0.44] sm:scale-[0.86] lg:scale-100" />
           ))}
         </div>
 
@@ -466,7 +466,7 @@ function ParallaxGarden({
           style={{ translate: "var(--mx, 0px) var(--my, 0px)" }}
         >
           {MID_FLORA.map((item) => (
-            <FloraSpecimenItem key={item.id} item={item} mobileScale="scale-[0.7] sm:scale-[0.88] lg:scale-100" />
+            <FloraSpecimenItem key={item.id} item={item} mobileScale="scale-[0.46] sm:scale-[0.86] lg:scale-100" />
           ))}
         </div>
 
@@ -477,7 +477,7 @@ function ParallaxGarden({
           style={{ translate: "var(--mx, 0px) var(--my, 0px)" }}
         >
           {FRONT_FLORA.map((item) => (
-            <FloraSpecimenItem key={item.id} item={item} mobileScale="scale-[0.72] sm:scale-[0.88] lg:scale-100" />
+            <FloraSpecimenItem key={item.id} item={item} mobileScale="scale-[0.48] sm:scale-[0.88] lg:scale-100" />
           ))}
         </div>
 

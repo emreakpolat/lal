@@ -432,10 +432,11 @@ export default function ButterflyCanvas({ scrollProgressRef, scrollVelocityRef, 
 
     function resetButterflyAtEdge(b, w, h) {
       const fromLeft = Math.random() < 0.5;
+      const isMob = w < 640;
       // Rarely (~16% of passes) let a butterfly wander higher; mostly cruise over the lower flower field
       const rareHighPass = Math.random() < 0.16;
-      const yMin = rareHighPass ? 0.26 : 0.52;
-      const ySpan = rareHighPass ? 0.34 : 0.32;
+      const yMin = rareHighPass ? 0.30 : isMob ? 0.65 : 0.52;
+      const ySpan = rareHighPass ? 0.34 : isMob ? 0.24 : 0.32;
 
       const x = fromLeft ? -26 : w + 26;
       const y = h * (yMin + Math.random() * ySpan);
@@ -445,7 +446,7 @@ export default function ButterflyCanvas({ scrollProgressRef, scrollVelocityRef, 
 
       b.x = x;
       b.y = y;
-      b.cruiseTop = rareHighPass ? 0.24 : 0.49;
+      b.cruiseTop = rareHighPass ? 0.26 : isMob ? 0.61 : 0.49;
       b.baseSpeed = 0.85 + Math.random() * 0.95;
       b.entryBoost = 1.25 + Math.random() * 0.65;
       b.headingAngle = entryAngle;
@@ -489,18 +490,20 @@ export default function ButterflyCanvas({ scrollProgressRef, scrollVelocityRef, 
     }
 
     function pickNextFlowerTarget(w, h) {
+      const isMob = w < 640;
       return {
         tx: w * (0.1 + Math.random() * 0.8),
-        ty: h * (0.64 + Math.random() * 0.22)
+        ty: h * (isMob ? 0.77 + Math.random() * 0.16 : 0.65 + Math.random() * 0.22)
       };
     }
 
     function createBee(idx, w, h) {
       const fromLeft = idx % 2 === 1;
+      const isMob = w < 640;
       const target = pickNextFlowerTarget(w, h);
       return {
         x: fromLeft ? -18 : w + 18,
-        y: h * (0.68 + (idx % 3) * 0.06),
+        y: h * ((isMob ? 0.78 : 0.68) + (idx % 3) * 0.05),
         vx: 0,
         vy: 0,
         tx: target.tx,
@@ -555,7 +558,7 @@ export default function ButterflyCanvas({ scrollProgressRef, scrollVelocityRef, 
       const fromLeft = idx % 2 === 1;
       const t = pickNextFlowerTarget(width, height);
       bee.x = fromLeft ? -22 : width + 22;
-      bee.y = height * (0.64 + (idx % 3) * 0.06);
+      bee.y = height * ((width < 640 ? 0.76 : 0.64) + (idx % 3) * 0.05);
       bee.vx = 0;
       bee.vy = 0;
       bee.tx = t.tx;

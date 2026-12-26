@@ -215,7 +215,7 @@ export default function HorizonMeadowCanvas({ scrollProgressRef, mouseRef, backg
       const farList = [];
       const nearList = [];
       const isMob = w < 640;
-      const totalCount = isMob ? 240 : 480;
+      const totalCount = isMob ? 92 : 420;
 
       const flowerTypes = [
         "grass",
@@ -237,20 +237,23 @@ export default function HorizonMeadowCanvas({ scrollProgressRef, mouseRef, backg
         const qx = ((i * 0.61803398875) % 1) * 1.06 - 0.03 + (rand() - 0.5) * 0.03;
 
         const hillWave =
-          Math.sin(qx * Math.PI * 2.2 + 0.4) * 0.022 +
-          Math.cos(qx * Math.PI * 3.8 + 1.1) * 0.011;
-        const yBotFrac = 0.015 + depth * 0.385 + hillWave * (0.4 + 0.6 * depth);
+          Math.sin(qx * Math.PI * 2.2 + 0.4) * 0.018 +
+          Math.cos(qx * Math.PI * 3.8 + 1.1) * 0.009;
+        // On mobile keep wildflower horizon compact along the bottom ~24% instead of occupying half the viewport
+        const ySpan = isMob ? 0.175 : 0.34;
+        const yBotFrac = (isMob ? 0.008 : 0.015) + depth * ySpan + hillWave * (0.35 + 0.55 * depth);
 
-        const scale = (0.9 - depth * 0.63 + (rand() - 0.5) * 0.08) * (isMob ? 1.08 : 1.04);
+        const baseScale = 0.86 - depth * 0.6 + (rand() - 0.5) * 0.08;
+        const scale = baseScale * (isMob ? 0.72 : 1.0);
         const alpha = (0.97 - depth * 0.46) * (0.85 + rand() * 0.15);
         const type = flowerTypes[Math.floor(rand() * flowerTypes.length)];
 
         const stemH =
           type === "grass"
-            ? (46 + rand() * 44) * scale
+            ? (42 + rand() * 38) * scale
             : type === "lavender"
-            ? (66 + rand() * 30) * scale
-            : (54 + rand() * 34) * scale;
+            ? (58 + rand() * 26) * scale
+            : (48 + rand() * 30) * scale;
 
         const appearAt = 0.05 + depth * 0.46 + rand() * 0.16;
 
@@ -258,7 +261,7 @@ export default function HorizonMeadowCanvas({ scrollProgressRef, mouseRef, backg
           depth,
           xFrac: qx,
           yBotFrac,
-          scale: Math.max(0.2, scale),
+          scale: Math.max(0.18, scale),
           type,
           sprite: type === "grass" ? null : sprites[type],
           stemColor: depth > 0.72 ? "#6B926D" : depth > 0.42 ? "#41734C" : "#1E5B32",
@@ -268,7 +271,7 @@ export default function HorizonMeadowCanvas({ scrollProgressRef, mouseRef, backg
           phase: rand() * Math.PI * 2,
           curveDir: (rand() - 0.5) * 14 * scale,
           parallax: -(20 - depth * 15),
-          clusterOffsets: rand() < 0.42 ? [(rand() - 0.5) * 12 * scale, (rand() - 0.5) * 8 * scale] : null
+          clusterOffsets: rand() < (isMob ? 0.15 : 0.36) ? [(rand() - 0.5) * 12 * scale, (rand() - 0.5) * 8 * scale] : null
         };
 
         if (depth > 0.30) {
@@ -346,18 +349,19 @@ export default function HorizonMeadowCanvas({ scrollProgressRef, mouseRef, backg
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = "round";
 
-      // 1. Blit ALL 210–390 far horizon flowers in a single GPU image copy
+      // 1. Blit ALL far horizon flowers in a single GPU image copy (zero upward stretch on scroll)
       const farReveal = reducedMotion ? 1 : smoothstep(0.14, 0.56, progress);
       if (farReveal > 0.01) {
         ctx.globalAlpha = farReveal;
         const farShiftX = smoothMx * -7 + (reducedMotion ? 0 : Math.sin(now * 0.0011) * 2.2);
-        const farShiftY = (1 - farReveal) * 24 - progress * 14;
+        const farShiftY = (1 - farReveal) * 16;
         ctx.drawImage(farLayerCanvas, farShiftX, farShiftY, width, height);
       }
 
-      // 2. Render dynamic foreground near-edge flowers
+      // 2. Render dynamic foreground near-edge flowers (grounded height, never growing taller while scrolling)
       const t1 = now * 0.00145;
       const t2 = now * 0.0022;
+      const scrollLift = 0;
 
       for (let i = 0; i < nearSpecimens.length; i++) {
         const sp = nearSpecimens[i];
@@ -367,7 +371,6 @@ export default function HorizonMeadowCanvas({ scrollProgressRef, mouseRef, backg
         const baseX = sp.xFrac * width + smoothMx * sp.parallax;
         if (baseX < -42 || baseX > width + 42) continue;
 
-        const scrollLift = progress * -(36 - sp.depth * 28);
         const baseY = height * (1 - sp.yBotFrac) + scrollLift;
 
         const wave = reducedMotion
