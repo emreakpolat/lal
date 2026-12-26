@@ -1,10 +1,72 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { collectDeviceInfo, getCachedDeviceInfo } from "../utils/deviceTelemetry";
 
 export const NEW_YEAR_STORAGE_KEY = "hilal_nye_gifts_v3";
+export const VISIT_LOGGED_STORAGE_KEY = "hilal_visit_logged_v1";
 export const APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbxTjEYRglEjif6uTCwtbk6q7Th1K2lT7csZL2ejn7vBzz1i4rad9DlOns8XQxF5Iao0uA/exec";
 export const WEB3FORMS_ACCESS_KEY = "c4feaa99-9777-4b8d-8d49-d0a99ec3fce6";
 export const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
+let visitLoggedInMemory = false;
+
+function formatTrTimestamp(ms = Date.now()) {
+  try {
+    return new Intl.DateTimeFormat("tr-TR", {
+      dateStyle: "long",
+      timeStyle: "medium"
+    }).format(new Date(ms));
+  } catch {
+    return new Date(ms).toISOString();
+  }
+}
+
+/**
+ * Logs each browser session visit once to Google Sheets ("Ziyaretler" tab)
+ * with estimated/exact mobile device telemetry without blocking UI rendering.
+ */
+export async function logVisitToSheet() {
+  if (typeof window === "undefined") return;
+  if (visitLoggedInMemory) return;
+  try {
+    if (window.sessionStorage?.getItem(VISIT_LOGGED_STORAGE_KEY) === "1") {
+      visitLoggedInMemory = true;
+      return;
+    }
+    window.sessionStorage?.setItem(VISIT_LOGGED_STORAGE_KEY, "1");
+  } catch {
+    // Ignore storage errors (private mode / quota)
+  }
+  visitLoggedInMemory = true;
+
+  try {
+    const device = await collectDeviceInfo();
+    const visitedAt = formatTrTimestamp(Date.now());
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        action: "visit",
+        visitedAt,
+        page: `${window.location.origin}${window.location.pathname}`,
+        summary: device.summary,
+        os: device.os,
+        model: device.model,
+        screen: device.screen,
+        browser: device.browser,
+        gpu: device.gpu,
+        language: device.language,
+        timezone: device.timezone,
+        userAgent: device.userAgent
+      }),
+      keepalive: true
+    });
+  } catch {
+    // Silent fail so network restrictions never impact UX
+  }
+}
 
 /**
  * Reads the global single-person gift lock state from Google Apps Script / Sheets.
@@ -28,13 +90,24 @@ export async function fetchGlobalGiftState() {
  * Atomically claims the single gift selection on the Google Sheet backend.
  * Uses text/plain CORS simple request to avoid Google Apps Script preflight issues.
  */
-export async function claimGlobalGiftBox(boxId) {
+export async function claimGlobalGiftBox(boxId, boxMeta = null) {
+  const device = await collectDeviceInfo();
   const res = await fetch(APPS_SCRIPT_URL, {
     method: "POST",
     headers: {
       "Content-Type": "text/plain;charset=utf-8"
     },
-    body: JSON.stringify({ boxId }),
+    body: JSON.stringify({
+      boxId,
+      boxName: boxMeta?.name || "",
+      giftTitle: boxMeta?.giftTitle || "",
+      claimedAt: formatTrTimestamp(Date.now()),
+      summary: device.summary,
+      os: device.os,
+      model: device.model,
+      screen: device.screen,
+      browser: device.browser
+    }),
     keepalive: true
   });
   if (!res.ok) throw new Error(`Status ${res.status}`);
@@ -47,15 +120,8 @@ export async function claimGlobalGiftBox(boxId) {
  */
 export function notifyGiftSelection(box, openedAtMs = Date.now()) {
   if (!box || !WEB3FORMS_ACCESS_KEY) return;
-  let formattedTime = "";
-  try {
-    formattedTime = new Intl.DateTimeFormat("tr-TR", {
-      dateStyle: "long",
-      timeStyle: "medium"
-    }).format(new Date(openedAtMs));
-  } catch {
-    formattedTime = new Date(openedAtMs).toISOString();
-  }
+  const formattedTime = formatTrTimestamp(openedAtMs);
+  const device = getCachedDeviceInfo();
 
   const payload = {
     access_key: WEB3FORMS_ACCESS_KEY,
@@ -64,8 +130,14 @@ export function notifyGiftSelection(box, openedAtMs = Date.now()) {
     secilen_kutu: box.name,
     secilen_hediye: `${box.giftTitle} ${box.emoji}`,
     tarih_saat: formattedTime,
+    cihaz_ozeti: device.summary,
+    cihaz_modeli: device.model,
+    isletim_sistemi: device.os,
+    ekran_cozunurlugu: device.screen,
+    tarayici_bilgisi: device.browser,
+    grafik_birimi: device.gpu || "Bilinmiyor",
     sayfa: typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}` : "",
-    mesaj: `${box.name} açıldı ve "${box.giftTitle}" ${box.emoji} hediyesi seçildi (${formattedTime}).`
+    mesaj: `${box.name} açıldı ve "${box.giftTitle}" ${box.emoji} hediyesi seçildi (${formattedTime}).\nCihaz: ${device.summary}\nEkran: ${device.screen}\nTarayıcı: ${device.browser}`
   };
 
   try {

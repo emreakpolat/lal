@@ -11,6 +11,7 @@ import {
   NEW_YEAR_STORAGE_KEY,
   claimGlobalGiftBox,
   fetchGlobalGiftState,
+  logVisitToSheet,
   notifyGiftSelection,
   readEventState
 } from "./components/NewYearGifts";
@@ -62,6 +63,7 @@ export default function App() {
     window.addEventListener("storage", handleStorage);
 
     let active = true;
+    void logVisitToSheet();
     fetchGlobalGiftState()
       .then((remote) => {
         if (!active) return;
@@ -232,7 +234,7 @@ export default function App() {
       localClaimThisSessionRef.current = true;
 
       try {
-        const res = await claimGlobalGiftBox(boxId);
+        const res = await claimGlobalGiftBox(boxId, selectedBox);
         const now = Date.now();
 
         if (res?.ok) {
